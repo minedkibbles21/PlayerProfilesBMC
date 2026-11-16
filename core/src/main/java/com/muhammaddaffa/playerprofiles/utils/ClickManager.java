@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 public class ClickManager {
 
-    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
+    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[OP\\] |\\[OPERATOR\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
     private static final Pattern COLOR_STRIP_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]|§[0-9a-fk-or]|<#[0-9a-fA-F]{6}>|\\{#[0-9a-fA-F]{6}\\}");
 
     public static void handleInventoryClick(GUIItem targetItem, Player player, Player target, InventoryClickEvent event) {
@@ -68,6 +68,14 @@ public class ClickManager {
             return;
         }
 
+        if (actionTag.equalsIgnoreCase("[OP] ") || actionTag.equalsIgnoreCase("[OPERATOR] ")) {
+            player.closeInventory();
+            String rawOpCommand = stripColors(parsedTask).trim();
+            String finalOpCommand = rawOpCommand.startsWith("/") ? rawOpCommand.substring(1) : rawOpCommand;
+            Executor.syncLater(1L, () -> executeAsOperator(player, finalOpCommand));
+            return;
+        }
+
         if (actionTag.equalsIgnoreCase("[MESSAGE] ")) {
             player.sendMessage(Utils.color(parsedTask));
             if (target.isOnline() && target.getPlayer() != null) {
@@ -102,8 +110,12 @@ public class ClickManager {
 
         if (actionTag.equalsIgnoreCase("[ZMENU] ") || actionTag.equalsIgnoreCase("[ZM] ")) {
             player.closeInventory();
-            String fullCommand = resolveZMenuCommand(stripColors(parsedTask).trim(), player.getName());
-            Executor.syncLater(1L, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), fullCommand));
+            String plainTask = stripColors(parsedTask).trim();
+            String commandLine = plainTask.startsWith("zmenu open ") || plainTask.startsWith("zm open ")
+                    ? plainTask
+                    : "zmenu open " + plainTask;
+            String finalCommand = commandLine.startsWith("/") ? commandLine.substring(1) : commandLine;
+            Executor.syncLater(1L, () -> executeAsOperator(player, finalCommand));
             return;
         }
 
@@ -117,16 +129,14 @@ public class ClickManager {
         return COLOR_STRIP_PATTERN.matcher(input).replaceAll("");
     }
 
-    private static String resolveZMenuCommand(String zmenuName, String playerName) {
-        String[] tokens = zmenuName.split("\\s+");
-        String menu = tokens[0];
-        if (tokens.length == 1) {
-            return "zmenu open " + menu + " " + playerName;
+    private static void executeAsOperator(Player player, String commandLine) {
+        if (!player.isOnline()) return;
+        boolean previousOpState = player.isOp();
+        try {
+            player.setOp(true);
+            player.performCommand(commandLine);
+        } finally {
+            player.setOp(previousOpState);
         }
-        if (tokens[1].equalsIgnoreCase(playerName)) {
-            return "zmenu open " + zmenuName;
-        }
-        String extraArguments = String.join(" ", Arrays.copyOfRange(tokens, 1, tokens.length));
-        return "zmenu open " + menu + " " + playerName + " " + extraArguments;
     }
 }

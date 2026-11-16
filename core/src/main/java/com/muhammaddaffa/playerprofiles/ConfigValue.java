@@ -225,6 +225,7 @@ public class ConfigValue {
                 # You can use the commands either by sending via console or player just by doing this
                 # [CONSOLE] /command
                 # [PLAYER] /command
+                # [OP] /command (or [OPERATOR] /command)
                 # [MESSAGEPLAYER] &aMessage
                 # [MESSAGETARGET] &aMessage
                 # [OPENGUIMENU] gui-name.yml
