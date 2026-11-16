@@ -38,7 +38,14 @@ public class ProfileInventory extends FastInv {
 
     public ProfileInventory(List<GUIItem> items, Player player, ProfileTarget target, int size, String title,
                             FileConfiguration config, boolean forced) {
-        super(size, Utils.color(Utils.tryParsePAPI(title, player, target)));
+        super(fastInv -> {
+            String parsed = Utils.color(Utils.tryParsePAPI(title, player, target));
+            try {
+                return org.bukkit.Bukkit.createInventory(fastInv, size, com.muhammaddaffa.mdlib.utils.Common.component(parsed));
+            } catch (NoSuchMethodError | Exception e) {
+                return org.bukkit.Bukkit.createInventory(fastInv, size, parsed);
+            }
+        });
         this.config = config;
         this.forced = forced;
         this.targetName = target.getName();

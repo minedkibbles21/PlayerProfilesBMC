@@ -126,7 +126,7 @@ items:
     hideAttributes: true
     customModelData: 0
     onlyOwner: false
-    onlyVisitor: true
+    onlyVisitor: false
     usePermission: false
     permission: "custom.permission"
     lore:
@@ -147,7 +147,7 @@ items:
     hideAttributes: true
     customModelData: 0
     onlyOwner: false
-    onlyVisitor: true
+    onlyVisitor: false
     usePermission: false
     permission: "custom.permission"
     lore:
@@ -170,7 +170,7 @@ items:
     hideAttributes: true
     customModelData: 0
     onlyOwner: false
-    onlyVisitor: true
+    onlyVisitor: false
     usePermission: false
     permission: "custom.permission"
     lore:
@@ -192,7 +192,7 @@ items:
     hideAttributes: true
     customModelData: 0
     onlyOwner: false
-    onlyVisitor: true
+    onlyVisitor: false
     usePermission: false
     permission: "custom.permission"
     lore:

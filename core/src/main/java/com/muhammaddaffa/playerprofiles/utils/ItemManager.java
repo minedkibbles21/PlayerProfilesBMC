@@ -113,13 +113,14 @@ public class ItemManager {
                 default -> errorItem(guiEntry);
             };
         }
-        return switch (guiEntry.type()) {
+        String rawType = guiEntry.type().toUpperCase(java.util.Locale.ROOT).replace(" ", "_").replace("-", "_");
+        return switch (rawType) {
             case "HELMET" -> createArmorItem(guiEntry, player, target, target.getHelmet());
             case "CHESTPLATE" -> createArmorItem(guiEntry, player, target, target.getChestplate());
             case "LEGGINGS" -> createArmorItem(guiEntry, player, target, target.getLeggings());
             case "BOOTS" -> createArmorItem(guiEntry, player, target, target.getBoots());
-            case "MAIN_HAND" -> createArmorItem(guiEntry, player, target, target.getMainHand());
-            case "OFF_HAND" -> createArmorItem(guiEntry, player, target, target.getOffHand());
+            case "MAIN_HAND", "MAINHAND", "MAIN", "HAND" -> createArmorItem(guiEntry, player, target, target.getMainHand());
+            case "OFF_HAND", "OFFHAND", "OFF" -> createArmorItem(guiEntry, player, target, target.getOffHand());
             default -> createItem(guiEntry, player, target);
         };
     }
