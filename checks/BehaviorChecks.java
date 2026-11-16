@@ -337,9 +337,30 @@ public class BehaviorChecks {
         // Verify gui.yml operator commands for zMenu
         YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/gui.yml"));
         List<String> reportLeftCmds = guiConfig.getStringList("items.reportTarget.leftClickCommands");
-        assert reportLeftCmds.contains("[OP] zmenu open report target:{target}") : "reportTarget should run [OP] zmenu open report target:{target}";
+        assert reportLeftCmds.contains("[OP] zmenu open report {player} target:{target}") : "reportTarget should run [OP] zmenu open report {player} target:{target}";
         List<String> payRightCmds = guiConfig.getStringList("items.payTarget.rightClickCommands");
-        assert payRightCmds.contains("[OP] zmenu open payments target:{target}") : "payTarget should run [OP] zmenu open payments target:{target}";
+        assert payRightCmds.contains("[OP] zmenu open payments {player} target:{target}") : "payTarget should run [OP] zmenu open payments {player} target:{target}";
+        List<String> ignoreRightCmds = guiConfig.getStringList("items.ignoreTarget.rightClickCommands");
+        assert ignoreRightCmds.contains("[OP] zmenu open player_ignore_menu {player} target:{target}") : "ignoreTarget should run [OP] zmenu open player_ignore_menu {player} target:{target}";
+        List<String> profileLeftCmds = guiConfig.getStringList("items.PlayerProfile.leftClickCommands");
+        assert profileLeftCmds.contains("[OP] zmenu open profile {player}") : "PlayerProfile should run [OP] zmenu open profile {player}";
+
+        // Verify zMenu player scope auto-normalization
+        assert "zmenu open report MinedKibbles21 target:9RHC".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report target:9RHC", "MinedKibbles21")
+        );
+        assert "zmenu open report MinedKibbles21 target:9RHC".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report MinedKibbles21 target:9RHC", "MinedKibbles21")
+        );
+        assert "/zm open payments MinedKibbles21 target:9RHC".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("/zm open payments target:9RHC", "MinedKibbles21")
+        );
+        assert "zmenu open profile MinedKibbles21".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open profile", "MinedKibbles21")
+        );
+        assert "pay 9RHC 1000".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("pay 9RHC 1000", "MinedKibbles21")
+        );
 
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, and operator zmenu actions.");
     }

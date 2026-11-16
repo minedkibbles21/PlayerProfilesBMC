@@ -134,9 +134,9 @@ items:
       - ""
       - "&8* &cClick &7-> Open Report Categories"
     leftClickCommands:
-      - "[OP] zmenu open report target:{target}"
+      - "[OP] zmenu open report {player} target:{target}"
     rightClickCommands:
-      - "[OP] zmenu open report target:{target}"
+      - "[OP] zmenu open report {player} target:{target}"
 
 
   tpaTarget:
@@ -182,7 +182,7 @@ items:
       - "[PLAYER] pay {target} 10000"
       - "[CLOSE]"
     rightClickCommands:
-      - "[OP] zmenu open payments target:{target}"
+      - "[OP] zmenu open payments {player} target:{target}"
 
   ignoreTarget:
     material: RED_DYE
@@ -204,7 +204,7 @@ items:
       - "[PLAYER] ignore {target}"
       - "[CLOSE]"
     rightClickCommands:
-      - "[OP] zmenu open player_ignore_menu target:{target}"
+      - "[OP] zmenu open player_ignore_menu {player} target:{target}"
 
   PlayerProfile:
     material: NETHER_STAR
@@ -226,6 +226,6 @@ items:
       - ""
       - "&eClick to open Profile Hub ->"
     leftClickCommands:
-      - "[OP] zmenu open profile"
+      - "[OP] zmenu open profile {player}"
     rightClickCommands:
-      - "[OP] zmenu open profile"
+      - "[OP] zmenu open profile {player}"

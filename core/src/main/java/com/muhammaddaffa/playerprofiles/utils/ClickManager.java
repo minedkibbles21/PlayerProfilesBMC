@@ -71,7 +71,8 @@ public class ClickManager {
         if (actionTag.equalsIgnoreCase("[OP] ") || actionTag.equalsIgnoreCase("[OPERATOR] ")) {
             player.closeInventory();
             String rawOpCommand = stripColors(parsedTask).trim();
-            String finalOpCommand = rawOpCommand.startsWith("/") ? rawOpCommand.substring(1) : rawOpCommand;
+            String normalizedOpCommand = ensureZMenuPlayerScope(rawOpCommand, player.getName());
+            String finalOpCommand = normalizedOpCommand.startsWith("/") ? normalizedOpCommand.substring(1) : normalizedOpCommand;
             Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalOpCommand));
             return;
         }
@@ -114,7 +115,8 @@ public class ClickManager {
             String commandLine = plainTask.startsWith("zmenu open ") || plainTask.startsWith("zm open ")
                     ? plainTask
                     : "zmenu open " + plainTask;
-            String finalCommand = commandLine.startsWith("/") ? commandLine.substring(1) : commandLine;
+            String normalizedCommand = ensureZMenuPlayerScope(commandLine, player.getName());
+            String finalCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
             Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalCommand));
             return;
         }
@@ -122,6 +124,29 @@ public class ClickManager {
         if (actionTag.equalsIgnoreCase("[CLOSE]")) {
             player.closeInventory();
         }
+    }
+
+    public static String ensureZMenuPlayerScope(String commandLine, String playerName) {
+        if (commandLine == null || commandLine.isEmpty()) return "";
+        if (playerName == null || playerName.isEmpty()) return commandLine;
+
+        String trimmedText = commandLine.trim();
+        String prefixSymbol = trimmedText.startsWith("/") ? "/" : "";
+        String bodyText = trimmedText.startsWith("/") ? trimmedText.substring(1).trim() : trimmedText;
+
+        String[] commandTokens = bodyText.split("\\s+");
+        if (commandTokens.length >= 3 && (commandTokens[0].equalsIgnoreCase("zmenu") || commandTokens[0].equalsIgnoreCase("zm")) && commandTokens[1].equalsIgnoreCase("open")) {
+            String inventoryTitle = commandTokens[2];
+            if (commandTokens.length == 3) {
+                return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + playerName;
+            }
+            String targetPlayerToken = commandTokens[3];
+            if (!targetPlayerToken.equalsIgnoreCase(playerName)) {
+                String extraArguments = String.join(" ", Arrays.copyOfRange(commandTokens, 3, commandTokens.length));
+                return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + playerName + " " + extraArguments;
+            }
+        }
+        return commandLine;
     }
 
     private static String stripColors(String input) {
