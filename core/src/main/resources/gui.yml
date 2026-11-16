@@ -198,7 +198,7 @@ items:
     lore:
       - "&7Block chat, whispers, and requests from &e{target}&7."
       - ""
-      - "&8* &cLeft-Click &7-> Ignore / Unignore &e{target}"
+      - "&8* &cLeft-Click &7-> Ignore &e{target}"
       - "&8* &eRight-Click &7-> Open Ignore Management menu"
     leftClickCommands:
       - "[PLAYER] ignore {target}"
