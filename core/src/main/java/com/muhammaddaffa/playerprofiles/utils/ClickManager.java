@@ -72,7 +72,7 @@ public class ClickManager {
             player.closeInventory();
             String rawOpCommand = stripColors(parsedTask).trim();
             String finalOpCommand = rawOpCommand.startsWith("/") ? rawOpCommand.substring(1) : rawOpCommand;
-            Executor.syncLater(1L, () -> executeAsOperator(player, finalOpCommand));
+            Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalOpCommand));
             return;
         }
 
@@ -115,7 +115,7 @@ public class ClickManager {
                     ? plainTask
                     : "zmenu open " + plainTask;
             String finalCommand = commandLine.startsWith("/") ? commandLine.substring(1) : commandLine;
-            Executor.syncLater(1L, () -> executeAsOperator(player, finalCommand));
+            Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalCommand));
             return;
         }
 
