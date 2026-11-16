@@ -334,6 +334,13 @@ public class BehaviorChecks {
             testSecretDir.delete();
         }
 
-        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, and proxy secret linkage.");
+        // Verify gui.yml operator commands for zMenu
+        YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/gui.yml"));
+        List<String> reportLeftCmds = guiConfig.getStringList("items.reportTarget.leftClickCommands");
+        assert reportLeftCmds.contains("[OP] zmenu open report target:{target}") : "reportTarget should run [OP] zmenu open report target:{target}";
+        List<String> payRightCmds = guiConfig.getStringList("items.payTarget.rightClickCommands");
+        assert payRightCmds.contains("[OP] zmenu open payments target:{target}") : "payTarget should run [OP] zmenu open payments target:{target}";
+
+        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, and operator zmenu actions.");
     }
 }
