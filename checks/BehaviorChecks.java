@@ -334,16 +334,16 @@ public class BehaviorChecks {
             testSecretDir.delete();
         }
 
-        // Verify gui.yml operator commands for zMenu
+        // Verify gui.yml console commands for zMenu
         YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/gui.yml"));
         List<String> reportLeftCmds = guiConfig.getStringList("items.reportTarget.leftClickCommands");
-        assert reportLeftCmds.contains("[OP] zmenu open report {player} target:{target}") : "reportTarget should run [OP] zmenu open report {player} target:{target}";
+        assert reportLeftCmds.contains("[CONSOLE] zmenu open report {player} target:{target}") : "reportTarget should run [CONSOLE] zmenu open report {player} target:{target}";
         List<String> payRightCmds = guiConfig.getStringList("items.payTarget.rightClickCommands");
-        assert payRightCmds.contains("[OP] zmenu open payments {player} target:{target}") : "payTarget should run [OP] zmenu open payments {player} target:{target}";
+        assert payRightCmds.contains("[CONSOLE] zmenu open payments {player} target:{target}") : "payTarget should run [CONSOLE] zmenu open payments {player} target:{target}";
         List<String> ignoreRightCmds = guiConfig.getStringList("items.ignoreTarget.rightClickCommands");
-        assert ignoreRightCmds.contains("[OP] zmenu open player_ignore_menu {player} target:{target}") : "ignoreTarget should run [OP] zmenu open player_ignore_menu {player} target:{target}";
+        assert ignoreRightCmds.contains("[CONSOLE] zmenu open player_ignore_menu {player} target:{target}") : "ignoreTarget should run [CONSOLE] zmenu open player_ignore_menu {player} target:{target}";
         List<String> profileLeftCmds = guiConfig.getStringList("items.PlayerProfile.leftClickCommands");
-        assert profileLeftCmds.contains("[OP] zmenu open profile {player}") : "PlayerProfile should run [OP] zmenu open profile {player}";
+        assert profileLeftCmds.contains("[CONSOLE] zmenu open profile {player}") : "PlayerProfile should run [CONSOLE] zmenu open profile {player}";
 
         // Verify zMenu player scope auto-normalization
         assert "zmenu open report MinedKibbles21 target:9RHC".equals(

@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 public class ClickManager {
 
-    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[OP\\] |\\[OPERATOR\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
+    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
     private static final Pattern COLOR_STRIP_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]|§[0-9a-fk-or]|<#[0-9a-fA-F]{6}>|\\{#[0-9a-fA-F]{6}\\}");
 
     public static void handleInventoryClick(GUIItem targetItem, Player player, Player target, InventoryClickEvent event) {
@@ -57,23 +57,16 @@ public class ClickManager {
                 .replace("{target}", target.getName());
 
         if (actionTag.equalsIgnoreCase("[CONSOLE] ")) {
-            String plainCommand = stripColors(parsedTask);
-            Executor.sync(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), plainCommand));
+            String plainCommand = stripColors(parsedTask).trim();
+            String normalizedCommand = ensureZMenuPlayerScope(plainCommand, player.getName());
+            String finalConsoleCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
+            Executor.sync(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalConsoleCommand));
             return;
         }
 
         if (actionTag.equalsIgnoreCase("[PLAYER] ")) {
             String plainCommand = stripColors(parsedTask);
             player.performCommand(plainCommand);
-            return;
-        }
-
-        if (actionTag.equalsIgnoreCase("[OP] ") || actionTag.equalsIgnoreCase("[OPERATOR] ")) {
-            player.closeInventory();
-            String rawOpCommand = stripColors(parsedTask).trim();
-            String normalizedOpCommand = ensureZMenuPlayerScope(rawOpCommand, player.getName());
-            String finalOpCommand = normalizedOpCommand.startsWith("/") ? normalizedOpCommand.substring(1) : normalizedOpCommand;
-            Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalOpCommand));
             return;
         }
 
@@ -117,7 +110,7 @@ public class ClickManager {
                     : "zmenu open " + plainTask;
             String normalizedCommand = ensureZMenuPlayerScope(commandLine, player.getName());
             String finalCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
-            Executor.entityLater(player, 1L, () -> executeAsOperator(player, finalCommand));
+            Executor.syncLater(1L, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand));
             return;
         }
 
@@ -152,16 +145,5 @@ public class ClickManager {
     private static String stripColors(String input) {
         if (input == null || input.isEmpty()) return "";
         return COLOR_STRIP_PATTERN.matcher(input).replaceAll("");
-    }
-
-    private static void executeAsOperator(Player player, String commandLine) {
-        if (!player.isOnline()) return;
-        boolean previousOpState = player.isOp();
-        try {
-            player.setOp(true);
-            player.performCommand(commandLine);
-        } finally {
-            player.setOp(previousOpState);
-        }
     }
 }
