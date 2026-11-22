@@ -130,14 +130,35 @@ public class ClickManager {
         String[] commandTokens = bodyText.split("\\s+");
         if (commandTokens.length >= 3 && (commandTokens[0].equalsIgnoreCase("zmenu") || commandTokens[0].equalsIgnoreCase("zm")) && commandTokens[1].equalsIgnoreCase("open")) {
             String inventoryTitle = commandTokens[2];
-            if (commandTokens.length == 3) {
-                return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + playerName;
+            String resolvedPlayer = playerName;
+            String forceBoolean = "false";
+            int argumentStartIndex = 3;
+
+            if (commandTokens.length > 3) {
+                String candidatePlayer = commandTokens[3];
+                boolean isArgument = candidatePlayer.contains(":") || candidatePlayer.startsWith("-");
+                boolean isBoolean = candidatePlayer.equalsIgnoreCase("true") || candidatePlayer.equalsIgnoreCase("false");
+
+                if (!isArgument && !isBoolean) {
+                    resolvedPlayer = candidatePlayer;
+                    argumentStartIndex = 4;
+                }
             }
-            String targetPlayerToken = commandTokens[3];
-            if (!targetPlayerToken.equalsIgnoreCase(playerName)) {
-                String extraArguments = String.join(" ", Arrays.copyOfRange(commandTokens, 3, commandTokens.length));
-                return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + playerName + " " + extraArguments;
+
+            if (commandTokens.length > argumentStartIndex) {
+                String candidateBoolean = commandTokens[argumentStartIndex];
+                if (candidateBoolean.equalsIgnoreCase("true") || candidateBoolean.equalsIgnoreCase("false")) {
+                    forceBoolean = candidateBoolean.toLowerCase(java.util.Locale.ROOT);
+                    argumentStartIndex++;
+                }
             }
+
+            String remainingArgs = "";
+            if (commandTokens.length > argumentStartIndex) {
+                remainingArgs = " " + String.join(" ", Arrays.copyOfRange(commandTokens, argumentStartIndex, commandTokens.length));
+            }
+
+            return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + resolvedPlayer + " " + forceBoolean + remainingArgs;
         }
         return commandLine;
     }

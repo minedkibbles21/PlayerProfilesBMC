@@ -334,29 +334,38 @@ public class BehaviorChecks {
             testSecretDir.delete();
         }
 
-        // Verify gui.yml console commands for zMenu
+        // Verify gui.yml console commands for zMenu with boolean argument
         YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/gui.yml"));
         List<String> reportLeftCmds = guiConfig.getStringList("items.reportTarget.leftClickCommands");
-        assert reportLeftCmds.contains("[CONSOLE] zmenu open report {player} target:{target}") : "reportTarget should run [CONSOLE] zmenu open report {player} target:{target}";
+        assert reportLeftCmds.contains("[CONSOLE] zmenu open report {player} false target:{target}") : "reportTarget should run [CONSOLE] zmenu open report {player} false target:{target}";
         List<String> payRightCmds = guiConfig.getStringList("items.payTarget.rightClickCommands");
-        assert payRightCmds.contains("[CONSOLE] zmenu open payments {player} target:{target}") : "payTarget should run [CONSOLE] zmenu open payments {player} target:{target}";
+        assert payRightCmds.contains("[CONSOLE] zmenu open payments {player} false target:{target}") : "payTarget should run [CONSOLE] zmenu open payments {player} false target:{target}";
         List<String> ignoreRightCmds = guiConfig.getStringList("items.ignoreTarget.rightClickCommands");
-        assert ignoreRightCmds.contains("[CONSOLE] zmenu open player_ignore_menu {player} target:{target}") : "ignoreTarget should run [CONSOLE] zmenu open player_ignore_menu {player} target:{target}";
+        assert ignoreRightCmds.contains("[CONSOLE] zmenu open player_ignore_menu {player} false target:{target}") : "ignoreTarget should run [CONSOLE] zmenu open player_ignore_menu {player} false target:{target}";
         List<String> profileLeftCmds = guiConfig.getStringList("items.PlayerProfile.leftClickCommands");
-        assert profileLeftCmds.contains("[CONSOLE] zmenu open profile {player}") : "PlayerProfile should run [CONSOLE] zmenu open profile {player}";
+        assert profileLeftCmds.contains("[CONSOLE] zmenu open profile {player} false") : "PlayerProfile should run [CONSOLE] zmenu open profile {player} false";
 
-        // Verify zMenu player scope auto-normalization
-        assert "zmenu open report MinedKibbles21 target:9RHC".equals(
+        // Verify zMenu player scope and boolean auto-normalization
+        assert "zmenu open report MinedKibbles21 false target:9RHC".equals(
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report target:9RHC", "MinedKibbles21")
         );
-        assert "zmenu open report MinedKibbles21 target:9RHC".equals(
+        assert "zmenu open report MinedKibbles21 false target:9RHC".equals(
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report MinedKibbles21 target:9RHC", "MinedKibbles21")
         );
-        assert "/zm open payments MinedKibbles21 target:9RHC".equals(
+        assert "zmenu open report MinedKibbles21 false target:9RHC".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report MinedKibbles21 false target:9RHC", "MinedKibbles21")
+        );
+        assert "zmenu open report MinedKibbles21 true target:9RHC".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open report MinedKibbles21 true target:9RHC", "MinedKibbles21")
+        );
+        assert "/zm open payments MinedKibbles21 false target:9RHC".equals(
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("/zm open payments target:9RHC", "MinedKibbles21")
         );
-        assert "zmenu open profile MinedKibbles21".equals(
+        assert "zmenu open profile MinedKibbles21 false".equals(
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open profile", "MinedKibbles21")
+        );
+        assert "zmenu open profile MinedKibbles21 false".equals(
+                com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open profile MinedKibbles21", "MinedKibbles21")
         );
         assert "pay 9RHC 1000".equals(
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("pay 9RHC 1000", "MinedKibbles21")

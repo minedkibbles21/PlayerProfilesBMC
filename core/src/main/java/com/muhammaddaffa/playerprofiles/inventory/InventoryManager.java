@@ -59,7 +59,7 @@ public class InventoryManager {
         if (!forced && !canView(player, target)) return false;
         if (customGUI == null && ConfigValue.ZMENU_ENABLED && ConfigValue.ZMENU_PROFILE_MENU != null && !ConfigValue.ZMENU_PROFILE_MENU.isEmpty()) {
             String menu = Utils.tryParsePAPI(ConfigValue.ZMENU_PROFILE_MENU, player, target).trim();
-            String fullCommand = menu.contains(" ") ? "zmenu open " + menu : "zmenu open " + menu + " " + player.getName();
+            String fullCommand = com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("zmenu open " + menu, player.getName());
             Executor.sync(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), fullCommand));
             return true;
         }
