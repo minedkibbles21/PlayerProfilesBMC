@@ -53,7 +53,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Hacking"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Hacking"
 
   category_claim_griefing:
     slot: 20
@@ -71,7 +71,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Claim_Griefing"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Claim_Griefing"
 
   category_scamming:
     slot: 21
@@ -89,7 +89,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Scamming"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Scamming"
 
   category_slurs:
     slot: 22
@@ -107,7 +107,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Use_of_Slurs"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Use_of_Slurs"
 
   category_tp_trapping:
     slot: 23
@@ -124,7 +124,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:TP_Trapping"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:TP_Trapping"
 
   category_glitch_abuse:
     slot: 24
@@ -142,7 +142,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Glitch_Abuse"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Glitch_Abuse"
 
   category_other:
     slot: 25
@@ -160,7 +160,7 @@ items:
     actions:
       - type: console_command
         commands:
-          - "zmenu open report_reason %player% target:%zmenu_argument_target% type:Other"
+          - "zmenu open report_reason %player% false target:%zmenu_argument_target% type:Other"
 
   cancel_button:
     slot: 49
