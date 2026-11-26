@@ -37,10 +37,6 @@ public class ProfileInventory extends FastInv {
         this(items, player, ProfileTarget.of(target), size, title, config, forced);
     }
 
-    public ProfileInventory(List<GUIItem> items, Player player, ProfileTarget target, int size, String title) {
-        this(items, player, target, size, title, PlayerProfiles.GUI_DEFAULT.getConfig(), false);
-    }
-
     public ProfileInventory(List<GUIItem> items, Player player, ProfileTarget target, int size, String title,
                             FileConfiguration config, boolean forced) {
         super(fastInv -> {

@@ -22,14 +22,6 @@ public class ClickManager {
     private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
     private static final Pattern COLOR_STRIP_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]|§[0-9a-fk-or]|<#[0-9a-fA-F]{6}>|\\{#[0-9a-fA-F]{6}\\}");
 
-    public static void handleInventoryClick(GUIItem targetItem, Player player, Player target, InventoryClickEvent event) {
-        handleInventoryClick(targetItem, player, ProfileTarget.of(target), event, false);
-    }
-
-    public static void handleInventoryClick(GUIItem targetItem, Player player, Player target, InventoryClickEvent event, boolean forced) {
-        handleInventoryClick(targetItem, player, ProfileTarget.of(target), event, forced);
-    }
-
     public static void handleInventoryClick(GUIItem targetItem, Player player, ProfileTarget target, InventoryClickEvent event, boolean forced) {
         event.setCancelled(true);
         if (event.getClick() == ClickType.LEFT) {

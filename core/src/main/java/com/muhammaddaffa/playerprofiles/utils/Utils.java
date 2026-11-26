@@ -3,20 +3,28 @@ package com.muhammaddaffa.playerprofiles.utils;
 import com.muhammaddaffa.mdlib.MDLib;
 import com.muhammaddaffa.mdlib.utils.Common;
 import com.muhammaddaffa.mdlib.utils.Executor;
+import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.mdlib.xseries.XSound;
+import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
 import com.muhammaddaffa.playerprofiles.inventory.ProfileTarget;
 import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.manager.combat.CombatManager;
 import com.muhammaddaffa.playerprofiles.manager.profile.ProfileManager;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -155,18 +163,6 @@ public class Utils {
         return messages.stream().map(Utils::color).collect(Collectors.toList());
     }
 
-    public static boolean hasCustomModelData(){
-        return ItemManager.isVersionAtLeast(1, 14, 0);
-    }
-
-    public static String tryParsePAPI(@NotNull String message, Player player, Player target){
-        return tryParsePAPI(message, player, ProfileTarget.of(target));
-    }
-
-    public static List<String> tryParsePAPI(@NotNull List<String> messages, Player player, Player target){
-        return tryParsePAPI(messages, player, ProfileTarget.of(target));
-    }
-
     public static String tryParsePAPI(@NotNull String message, Player player, ProfileTarget target){
         ProfileManager profileManager = PlayerProfiles.getInstance().getProfileManager();
         boolean pLocked = profileManager.isProfileLocked(player);
@@ -290,8 +286,85 @@ public class Utils {
         });
     }
 
-    public static boolean hasOffHand() {
-        return ItemManager.isVersionAtLeast(1, 9, 0);
+    public static void registerPluginCommand(PlayerProfiles plugin, String commandName, CommandExecutor executor,
+                                             TabCompleter tabCompleter, String... aliasConfigKeys) {
+        PluginCommand command = plugin.getCommand(commandName);
+        if (command == null) return;
+        command.setExecutor(executor);
+        command.setTabCompleter(tabCompleter);
+
+        FileConfiguration configuration = PlayerProfiles.CONFIG_DEFAULT.getConfig();
+        for (String configKey : aliasConfigKeys) {
+            List<String> aliasEntries = configuration.getStringList(configKey);
+            if (!aliasEntries.isEmpty()) {
+                for (String aliasName : aliasEntries) {
+                    if (!command.getAliases().contains(aliasName)) {
+                        command.getAliases().add(aliasName);
+                    }
+                }
+                break;
+            }
+        }
+
+        try {
+            CommandMap serverCommandMap = null;
+            try {
+                serverCommandMap = Bukkit.getCommandMap();
+            } catch (Throwable ignored) {}
+            if (serverCommandMap == null) {
+                Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
+                commandMapField.setAccessible(true);
+                serverCommandMap = (CommandMap) commandMapField.get(Bukkit.getServer());
+            }
+            if (serverCommandMap != null) {
+                serverCommandMap.register(commandName, command);
+            }
+        } catch (Exception ex) {
+            Logger.info("&cFailed to register /" + commandName + " command");
+        }
+    }
+
+    public static void executeLockCommand(PlayerProfiles plugin, CommandSender sender, String[] args, boolean lockState) {
+        String actionPermission = lockState ? "playerprofiles.lockprofile.others" : "playerprofiles.unlockprofile.others";
+        if (!sender.hasPermission("playerprofiles.admin") && !sender.hasPermission(actionPermission)) {
+            sender.sendMessage(color(ConfigValue.NO_PERMISSION
+                    .replace("{prefix}", ConfigValue.PREFIX)
+                    .replace("{permission}", "playerprofiles.admin")));
+            return;
+        }
+        if (args.length == 0) {
+            sender.sendMessage(color(lockState ? "&cUsage: /lockprofile <player>" : "&cUsage: /unlockprofile <player>"));
+            return;
+        }
+
+        String targetName = args[0];
+        String successTemplate = lockState ? ConfigValue.LOCK_PROFILE_OTHERS : ConfigValue.UNLOCK_PROFILE_OTHERS;
+        Player targetPlayer = Bukkit.getPlayer(targetName);
+        if (targetPlayer != null && targetPlayer.isOnline()) {
+            if (lockState) {
+                plugin.getProfileManager().lockProfile(targetPlayer);
+            } else {
+                plugin.getProfileManager().unlockProfile(targetPlayer);
+            }
+            sender.sendMessage(color(successTemplate
+                    .replace("{prefix}", ConfigValue.PREFIX)
+                    .replace("{player}", targetPlayer.getName())));
+            return;
+        }
+
+        OfflinePlayer offlineTarget = PlayerDataLoader.resolveOfflinePlayer(targetName);
+        if (offlineTarget != null) {
+            plugin.getProfileManager().getOrCreate(offlineTarget.getUniqueId()).setLocked(lockState);
+            String resolvedName = offlineTarget.getName() != null ? offlineTarget.getName() : targetName;
+            sender.sendMessage(color(successTemplate
+                    .replace("{prefix}", ConfigValue.PREFIX)
+                    .replace("{player}", resolvedName)));
+            return;
+        }
+
+        sender.sendMessage(color(ConfigValue.INVALID_PLAYER
+                .replace("{prefix}", ConfigValue.PREFIX)
+                .replace("{player}", targetName)));
     }
 
 }

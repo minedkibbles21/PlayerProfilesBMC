@@ -25,9 +25,7 @@ public class ReloadCommand extends SubCommand {
 
     @Override
     public void execute(PlayerProfiles plugin, CommandSender sender, String[] args) {
-        // Call the reload method from the PlayerProfiles class
         plugin.reloadAllThing();
-        // Send the message to the command sender
         sender.sendMessage(Utils.color(ConfigValue.RELOAD
                 .replace("{prefix}", ConfigValue.PREFIX)));
     }

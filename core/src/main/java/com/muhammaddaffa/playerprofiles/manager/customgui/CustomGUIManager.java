@@ -32,10 +32,6 @@ public class CustomGUIManager {
         return new ArrayList<>(guiMap.keySet());
     }
 
-    public void clearCustomGUI(){
-        guiMap.clear();
-    }
-
     public void reloadCustomGUI()
     {
         Map<String, CustomGUI> reloadedMenus = new HashMap<>();

@@ -19,10 +19,6 @@ import java.util.Optional;
 
 public class ItemManager {
 
-    public static ItemStack createItem(GUIItem guiEntry, Player player, Player target) {
-        return createItem(guiEntry, player, ProfileTarget.of(target));
-    }
-
     public static ItemStack createItem(GUIItem guiEntry, Player player, ProfileTarget target) {
         if (guiEntry.material().isBlank()) return errorItem(guiEntry);
         ItemBuilder builder;
@@ -105,10 +101,6 @@ public class ItemManager {
         } catch (NumberFormatException ex) {
             return errorItem(guiEntry);
         }
-    }
-
-    public static ItemStack createGUIItem(GUIItem guiEntry, Player player, Player target) {
-        return createGUIItem(guiEntry, player, ProfileTarget.of(target));
     }
 
     public static ItemStack createGUIItem(GUIItem guiEntry, Player player, ProfileTarget target) {

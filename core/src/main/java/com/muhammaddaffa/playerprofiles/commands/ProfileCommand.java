@@ -1,6 +1,5 @@
 package com.muhammaddaffa.playerprofiles.commands;
 
-import com.muhammaddaffa.mdlib.utils.Executor;
 import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
@@ -10,15 +9,12 @@ import com.muhammaddaffa.playerprofiles.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,34 +28,8 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
     }
 
     public void registerThisCommand() {
-        org.bukkit.command.PluginCommand command = plugin.getCommand(COMMAND_NAME);
-        if (command == null) return;
-        command.setExecutor(this);
-        command.setTabCompleter(this);
-
-        FileConfiguration config = PlayerProfiles.CONFIG_DEFAULT.getConfig();
-        List<String> aliases = config.getStringList("commandAliases.vprofile");
-        if (aliases.isEmpty()) {
-            aliases = config.getStringList("commandAliases.profile");
-        }
-        command.getAliases().addAll(aliases);
-
-        try {
-            CommandMap commandMap = null;
-            try {
-                commandMap = Bukkit.getCommandMap();
-            } catch (Throwable ignored) {}
-            if (commandMap == null) {
-                Field mapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
-                mapField.setAccessible(true);
-                commandMap = (CommandMap) mapField.get(Bukkit.getServer());
-            }
-            if (commandMap != null) {
-                commandMap.register(COMMAND_NAME, command);
-            }
-        } catch (Exception ex) {
-            Logger.info("&cFailed to register aliases for /vprofile");
-        }
+        Utils.registerPluginCommand(plugin, COMMAND_NAME, this, this,
+                "commandAliases.vprofile", "commandAliases.profile");
     }
 
     @Override

@@ -42,35 +42,22 @@ public class PlayerProfiles extends JavaPlugin {
     @Override
     public void onEnable(){
         instance = this;
-        // Injecting the libs
         MDLib.onEnable(this);
-        // Check the dependency
         DependencyManager.checkDependency();
-        // Register PlaceholderAPI expansion if present
-    if(DependencyManager.PLACEHOLDER_API) {
-
+        if (DependencyManager.PLACEHOLDER_API) {
             new PlayerProfilesExpansion(this, "bmcplayerprofiles").register();
             new PlayerProfilesExpansion(this, "bmcplayerpoints").register();
             new PlayerProfilesExpansion(this, "playerprofiles").register();
         }
-        // Initialize all config
         initializeConfig();
-        // Initialize all custom gui creator
         customGuiCreator.createCustomGui();
-        // Initialize all config values
         ConfigValue.initialize();
-        // Load all items for the inventory
         inventoryManager.initialize();
-        // Load all custom guis
         customGUIManager.loadCustomGUI();
-        // Load all profile data
         profileManager.loadProfileData();
-        // Register the player interact and combat events
         Bukkit.getPluginManager().registerEvents(playerInteract, this);
         Bukkit.getPluginManager().registerEvents(combatManager, this);
-        // Initialize proxy bridge if enabled
         com.muhammaddaffa.playerprofiles.proxy.ProxyBridge.initialize(this);
-        // Register all commands
         registerCommands();
         com.muhammaddaffa.mdlib.utils.Logger.info("&6[BMCPlayerProfiles] &eBendersMC Private Build - Authorized for BMC Devs only.");
     }
@@ -104,34 +91,22 @@ public class PlayerProfiles extends JavaPlugin {
         inventoryManager.closeInventories();
         Config.reload();
         DependencyManager.checkDependency();
-        // Re-initialize the config value
         ConfigValue.initialize();
         if (!ConfigValue.COOLDOWN_ENABLED) playerInteract.clearCooldowns();
         CombatManager.clearAll();
         com.muhammaddaffa.playerprofiles.proxy.ProxyBridge.shutdown();
         com.muhammaddaffa.playerprofiles.proxy.ProxyBridge.initialize(this);
-        // Reload all items for the profile inventory
         inventoryManager.reInitialize();
-        // Reload all custom gui creator
         customGuiCreator.createCustomGui();
-        // Reload all custom guis
         customGUIManager.reloadCustomGUI();
     }
 
     private void registerCommands(){
-        // Register /playerprofiles command
-        // Register /bmcplayerprofile command
         new MainCommand(this).registerThisCommand();
-        // Register /profile command
-        // Register /bmcplayerprofilereload command
         new BMCPlayerProfileReloadCommand(this).registerThisCommand();
-        // Register /vprofile command
         new ProfileCommand(this).registerThisCommand();
-        // Register /lockprofile command
         new LockCommand(this).registerThisCommand();
-        // Register /unlockprofile command
         new UnlockCommand(this).registerThisCommand();
-        // Register /toggleprofile command
         new ToggleCommand(this).registerThisCommand();
     }
 

@@ -6,10 +6,6 @@ public class Profile {
     private boolean locked = false;
     private final Runnable onChange;
 
-    public Profile(String uuid){
-        this(uuid, false);
-    }
-
     public Profile(String uuid, boolean lockedStatus){
         this(uuid, lockedStatus, () -> {});
     }

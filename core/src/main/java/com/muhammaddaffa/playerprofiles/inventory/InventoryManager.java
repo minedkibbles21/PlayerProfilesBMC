@@ -3,8 +3,6 @@ package com.muhammaddaffa.playerprofiles.inventory;
 import com.muhammaddaffa.mdlib.utils.Logger;
 import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
-import com.muhammaddaffa.playerprofiles.hooks.combatlogx.HCombatLogX;
-import com.muhammaddaffa.playerprofiles.hooks.deluxecombat.HDeluxeCombat;
 import com.muhammaddaffa.playerprofiles.inventory.items.ItemsLoader;
 import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.manager.combat.CombatManager;

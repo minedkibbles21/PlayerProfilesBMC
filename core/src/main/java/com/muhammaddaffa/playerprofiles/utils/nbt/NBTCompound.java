@@ -18,10 +18,6 @@ public class NBTCompound {
         return values.isEmpty();
     }
 
-    public int size() {
-        return values.size();
-    }
-
     public Set<String> keySet() {
         return values.keySet();
     }
@@ -43,36 +39,6 @@ public class NBTCompound {
         Object val = values.get(key);
         if (val instanceof Number n) return n.intValue();
         return def;
-    }
-
-    public byte getByte(String key) {
-        Object val = values.get(key);
-        if (val instanceof Number n) return n.byteValue();
-        return 0;
-    }
-
-    public short getShort(String key) {
-        Object val = values.get(key);
-        if (val instanceof Number n) return n.shortValue();
-        return 0;
-    }
-
-    public long getLong(String key) {
-        Object val = values.get(key);
-        if (val instanceof Number n) return n.longValue();
-        return 0L;
-    }
-
-    public float getFloat(String key) {
-        Object val = values.get(key);
-        if (val instanceof Number n) return n.floatValue();
-        return 0f;
-    }
-
-    public double getDouble(String key) {
-        Object val = values.get(key);
-        if (val instanceof Number n) return n.doubleValue();
-        return 0.0;
     }
 
     public NBTCompound getCompound(String key) {

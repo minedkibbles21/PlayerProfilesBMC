@@ -25,9 +25,7 @@ public class ListGUICommand extends SubCommand {
 
     @Override
     public void execute(PlayerProfiles plugin, CommandSender sender, String[] args) {
-        // First, get the list of gui name in comma
         String guiList = String.join(", ", plugin.getCustomGUIManager().getListName());
-        // Send the message to the command sender
         sender.sendMessage(Utils.color(ConfigValue.LIST_GUI
                 .replace("{prefix}", ConfigValue.PREFIX)
                 .replace("{gui}", guiList)));

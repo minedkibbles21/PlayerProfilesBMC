@@ -15,7 +15,6 @@ public class DependencyManager {
     private static DeluxeCombatAPI deluxeAPI;
 
     public static boolean WORLD_GUARD;
-    public static int WORLD_GUARD_VERSION;
 
     public static void checkDependency(){
         PluginManager pm = Bukkit.getPluginManager();
@@ -26,16 +25,16 @@ public class DependencyManager {
         WORLD_GUARD = pm.isPluginEnabled("WorldGuard");
 
         deluxeAPI = DELUXE_COMBAT ? new DeluxeCombatAPI() : null;
-        WORLD_GUARD_VERSION = 0;
+        int worldGuardVersion = 0;
         if (WORLD_GUARD) {
             Plugin plugin = pm.getPlugin("WorldGuard");
             if (plugin.getDescription().getVersion().startsWith("6")) {
-                WORLD_GUARD_VERSION = 6;
+                worldGuardVersion = 6;
             } else if (plugin.getDescription().getVersion().startsWith("7")) {
-                WORLD_GUARD_VERSION = 7;
+                worldGuardVersion = 7;
             }
-            if (WORLD_GUARD_VERSION != 0) {
-                Logger.info("Found WorldGuard! Using WorldGuard API version " + WORLD_GUARD_VERSION);
+            if (worldGuardVersion != 0) {
+                Logger.info("Found WorldGuard! Using WorldGuard API version " + worldGuardVersion);
             } else {
                 WORLD_GUARD = false;
                 Logger.severe("Unsupported WorldGuard API version; region integration is unavailable.");

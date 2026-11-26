@@ -4,7 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -92,13 +91,5 @@ public class OfflineEquipment {
 
     public String getRawItemId(int slot) {
         return this.rawItemIds.get(slot);
-    }
-
-    public Map<Integer, ItemStack> getSlots() {
-        return Collections.unmodifiableMap(slots);
-    }
-
-    public Map<Integer, String> getRawItemIds() {
-        return Collections.unmodifiableMap(rawItemIds);
     }
 }
