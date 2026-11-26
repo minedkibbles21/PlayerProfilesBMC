@@ -22,7 +22,8 @@ public class OfflineEquipment {
     }
 
     private ItemStack air() {
-        if (Bukkit.getServer() == null) return null;
+        if (Bukkit.getServer() == null)
+            return null;
         return new ItemStack(Material.AIR);
     }
 
