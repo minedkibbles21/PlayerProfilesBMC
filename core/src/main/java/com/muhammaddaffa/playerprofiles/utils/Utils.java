@@ -1,18 +1,24 @@
 package com.muhammaddaffa.playerprofiles.utils;
 
+import com.muhammaddaffa.mdlib.MDLib;
 import com.muhammaddaffa.mdlib.utils.Common;
+import com.muhammaddaffa.mdlib.utils.Executor;
 import com.muhammaddaffa.mdlib.xseries.XSound;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
 import com.muhammaddaffa.playerprofiles.inventory.ProfileTarget;
 import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
+import com.muhammaddaffa.playerprofiles.manager.combat.CombatManager;
 import com.muhammaddaffa.playerprofiles.manager.profile.ProfileManager;
-import org.bukkit.Location;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -20,6 +26,120 @@ public class Utils {
 
     private static final java.util.regex.Pattern BRACKET_HEX_PATTERN =
             java.util.regex.Pattern.compile("\\{([#][0-9a-fA-F]{6})\\}");
+
+    public static boolean isOwnedByCurrentRegion(Entity targetEntity)
+    {
+        if (targetEntity == null || Bukkit.getServer() == null)
+        {
+            return true;
+        }
+        try
+        {
+            return Bukkit.isOwnedByCurrentRegion(targetEntity);
+        }
+        catch (NoSuchMethodError | UnsupportedOperationException ignored)
+        {
+            return true;
+        }
+    }
+
+    public static void runOnEntityThread(Entity targetEntity, Runnable entityAction)
+    {
+        runOnEntityThread(targetEntity, entityAction, null);
+    }
+
+    public static void runOnEntityThread(Entity targetEntity, Runnable entityAction, Runnable retiredAction)
+    {
+        if (targetEntity == null || entityAction == null)
+        {
+            return;
+        }
+        if (Bukkit.getServer() == null || isOwnedByCurrentRegion(targetEntity))
+        {
+            entityAction.run();
+            return;
+        }
+        try
+        {
+            PlayerProfiles pluginInstance = PlayerProfiles.getInstance();
+            if (pluginInstance != null && pluginInstance.isEnabled())
+            {
+                if (retiredAction != null)
+                {
+                    targetEntity.getScheduler().run(pluginInstance, scheduledTask -> entityAction.run(), retiredAction);
+                }
+                else
+                {
+                    Executor.entity(targetEntity, entityAction);
+                }
+            }
+        }
+        catch (Throwable ignored)
+        {
+            if (retiredAction != null)
+            {
+                retiredAction.run();
+            }
+        }
+    }
+
+    public static void runOnGlobalThread(Runnable globalAction)
+    {
+        if (globalAction == null)
+        {
+            return;
+        }
+        if (Bukkit.getServer() == null)
+        {
+            globalAction.run();
+            return;
+        }
+        boolean alreadyGlobal = false;
+        try
+        {
+            alreadyGlobal = MDLib.isFolia() ? Bukkit.isGlobalTickThread() : Bukkit.isPrimaryThread();
+        }
+        catch (NoSuchMethodError | UnsupportedOperationException ignored)
+        {
+            alreadyGlobal = Bukkit.isPrimaryThread();
+        }
+        if (alreadyGlobal)
+        {
+            globalAction.run();
+            return;
+        }
+        try
+        {
+            PlayerProfiles pluginInstance = PlayerProfiles.getInstance();
+            if (pluginInstance != null && pluginInstance.isEnabled())
+            {
+                Executor.sync(globalAction);
+            }
+        }
+        catch (Throwable ignored)
+        {
+        }
+    }
+
+    public static void sendOnOwnerThread(CommandSender recipient, String formattedText)
+    {
+        if (recipient == null || formattedText == null)
+        {
+            return;
+        }
+        if (recipient instanceof Player targetPlayer)
+        {
+            runOnEntityThread(targetPlayer, () ->
+            {
+                if (targetPlayer.isOnline())
+                {
+                    targetPlayer.sendMessage(color(formattedText));
+                }
+            });
+            return;
+        }
+        runOnGlobalThread(() -> recipient.sendMessage(color(formattedText)));
+    }
 
     public static String color(String message) {
         if (message == null) return null;
@@ -48,7 +168,6 @@ public class Utils {
     }
 
     public static String tryParsePAPI(@NotNull String message, Player player, ProfileTarget target){
-        // Get the profile manager
         ProfileManager profileManager = PlayerProfiles.getInstance().getProfileManager();
         boolean pLocked = profileManager.isProfileLocked(player);
         boolean tLocked = target.isProfileLocked();
@@ -59,20 +178,58 @@ public class Utils {
         String playerSymbol = pLocked ? "🔒" : "🔓";
         String targetSymbol = tLocked ? "🔒" : (target.isOnline() ? "🔓" : "⚪");
 
-        String papiApplied;
-        if (target.isOnline() && target.getPlayer() != null) {
-            papiApplied = Common.papi(target.getPlayer(), message);
-        } else if (DependencyManager.PLACEHOLDER_API) {
-            papiApplied = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(target.getOfflinePlayer(), message);
-        } else {
-            papiApplied = message;
+        String papiApplied = message;
+        Map<String, String> snapshotPlaceholders = target.getCapturedPlaceholders();
+        if (snapshotPlaceholders != null && !snapshotPlaceholders.isEmpty())
+        {
+            for (Map.Entry<String, String> entry : snapshotPlaceholders.entrySet())
+            {
+                papiApplied = papiApplied.replace(entry.getKey(), entry.getValue());
+            }
+        }
+        if (target.isOnline() && target.getPlayer() != null && isOwnedByCurrentRegion(target.getPlayer()))
+        {
+            papiApplied = Common.papi(target.getPlayer(), papiApplied);
+        }
+        else if (DependencyManager.PLACEHOLDER_API)
+        {
+            try
+            {
+                papiApplied = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(target.getOfflinePlayer(), papiApplied);
+            }
+            catch (Throwable ignored)
+            {
+            }
         }
 
         Player onlineTarget = target.getPlayer();
-        boolean playerInCombat = com.muhammaddaffa.playerprofiles.manager.combat.CombatManager.isInCombat(player);
-        boolean targetInCombat = onlineTarget != null && com.muhammaddaffa.playerprofiles.manager.combat.CombatManager.isInCombat(onlineTarget);
-        long playerCombatTime = com.muhammaddaffa.playerprofiles.manager.combat.CombatManager.getRemainingSeconds(player);
-        long targetCombatTime = onlineTarget != null ? com.muhammaddaffa.playerprofiles.manager.combat.CombatManager.getRemainingSeconds(onlineTarget) : 0L;
+        boolean sameRegionOnline = target.isOnline() && onlineTarget != null && !target.isCrossRegionSnapshot() && isOwnedByCurrentRegion(onlineTarget);
+        boolean playerInCombat = CombatManager.isInCombat(player);
+        boolean targetInCombat = sameRegionOnline
+                ? CombatManager.isInCombat(onlineTarget)
+                : target.isInCombat();
+        long playerCombatTime = CombatManager.getRemainingSeconds(player);
+        long targetCombatTime = sameRegionOnline
+                ? CombatManager.getRemainingSeconds(onlineTarget)
+                : target.getCombatRemainingSeconds();
+        String targetHealth = sameRegionOnline
+                ? String.valueOf(onlineTarget.getHealth())
+                : (target.isOnline() ? String.valueOf(target.getHealth()) : "0");
+        String targetExp = sameRegionOnline
+                ? String.valueOf(onlineTarget.getExp())
+                : (target.isOnline() ? String.valueOf(target.getExp()) : "0");
+        String targetLevel = sameRegionOnline
+                ? String.valueOf(onlineTarget.getLevel())
+                : (target.isOnline() ? String.valueOf(target.getLevel()) : "0");
+        String targetPing = sameRegionOnline
+                ? String.valueOf(onlineTarget.getPing())
+                : (target.isOnline() ? String.valueOf(target.getPing()) : "0");
+        String targetGameMode = sameRegionOnline
+                ? onlineTarget.getGameMode().name()
+                : (target.isOnline() ? target.getGameModeName() : "OFFLINE");
+        String targetWorld = sameRegionOnline
+                ? onlineTarget.getWorld().getName()
+                : (target.isOnline() ? target.getWorldName() : "None");
 
         return papiApplied
                 .replace("{player}", player.getName())
@@ -91,19 +248,19 @@ public class Utils {
                 .replace("{target_combat_time}", String.valueOf(targetCombatTime))
                 .replace("{target_is_bedrock}", String.valueOf(target.isBedrock()))
                 .replace("{player_health}", String.valueOf(player.getHealth()))
-                .replace("{target_health}", onlineTarget != null ? String.valueOf(onlineTarget.getHealth()) : "0")
+                .replace("{target_health}", targetHealth)
                 .replace("{player_exp}", String.valueOf(player.getExp()))
-                .replace("{target_exp}", onlineTarget != null ? String.valueOf(onlineTarget.getExp()) : "0")
+                .replace("{target_exp}", targetExp)
                 .replace("{player_level}", String.valueOf(player.getLevel()))
-                .replace("{target_level}", onlineTarget != null ? String.valueOf(onlineTarget.getLevel()) : "0")
+                .replace("{target_level}", targetLevel)
                 .replace("{player_ping}", String.valueOf(player.getPing()))
-                .replace("{target_ping}", onlineTarget != null ? String.valueOf(onlineTarget.getPing()) : "0")
+                .replace("{target_ping}", targetPing)
                 .replace("{player_gamemode}", player.getGameMode().name())
-                .replace("{target_gamemode}", onlineTarget != null ? onlineTarget.getGameMode().name() : "OFFLINE")
+                .replace("{target_gamemode}", targetGameMode)
                 .replace("{player_uuid}", player.getUniqueId().toString())
                 .replace("{target_uuid}", target.getUniqueId().toString())
                 .replace("{player_world}", player.getWorld().getName())
-                .replace("{target_world}", onlineTarget != null ? onlineTarget.getWorld().getName() : "None");
+                .replace("{target_world}", targetWorld);
     }
 
     public static List<String> tryParsePAPI(@NotNull List<String> messages, Player player, ProfileTarget target){
@@ -124,7 +281,13 @@ public class Utils {
 
         float volume = (float) config.getDouble(path + ".volume", 1.0);
         float pitch = (float) config.getDouble(path + ".pitch", 1.0);
-        player.playSound(player.getLocation(), sound, volume, pitch);
+        runOnEntityThread(player, () ->
+        {
+            if (player.isOnline())
+            {
+                player.playSound(player.getLocation(), sound, volume, pitch);
+            }
+        });
     }
 
     public static boolean hasOffHand() {

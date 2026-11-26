@@ -56,11 +56,12 @@ public class ClickManager {
                 .replace("{player}", player.getName())
                 .replace("{target}", target.getName());
 
-        if (actionTag.equalsIgnoreCase("[CONSOLE] ")) {
+        if (actionTag.equalsIgnoreCase("[CONSOLE] "))
+        {
             String plainCommand = stripColors(parsedTask).trim();
             String normalizedCommand = ensureZMenuPlayerScope(plainCommand, player.getName());
             String finalConsoleCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
-            Executor.sync(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalConsoleCommand));
+            Utils.runOnGlobalThread(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalConsoleCommand));
             return;
         }
 
@@ -70,10 +71,12 @@ public class ClickManager {
             return;
         }
 
-        if (actionTag.equalsIgnoreCase("[MESSAGE] ")) {
+        if (actionTag.equalsIgnoreCase("[MESSAGE] "))
+        {
             player.sendMessage(Utils.color(parsedTask));
-            if (target.isOnline() && target.getPlayer() != null) {
-                target.getPlayer().sendMessage(Utils.color(parsedTask));
+            if (target.isOnline() && target.getPlayer() != null)
+            {
+                Utils.sendOnOwnerThread(target.getPlayer(), parsedTask);
             }
             return;
         }
@@ -83,26 +86,38 @@ public class ClickManager {
             return;
         }
 
-        if (actionTag.equalsIgnoreCase("[MESSAGETARGET] ")) {
-            if (target.isOnline() && target.getPlayer() != null) {
-                target.getPlayer().sendMessage(Utils.color(parsedTask));
+        if (actionTag.equalsIgnoreCase("[MESSAGETARGET] "))
+        {
+            if (target.isOnline() && target.getPlayer() != null)
+            {
+                Utils.sendOnOwnerThread(target.getPlayer(), parsedTask);
             }
             return;
         }
 
-        if (actionTag.equalsIgnoreCase("[OPENGUIMENU] ")) {
+        if (actionTag.equalsIgnoreCase("[OPENGUIMENU] "))
+        {
             String menuKey = stripColors(parsedTask).trim();
             CustomGUIManager guiManager = PlayerProfiles.getInstance().getCustomGUIManager();
             CustomGUI targetGui = guiManager.getByName(menuKey);
-            if (targetGui == null) {
+            if (targetGui == null)
+            {
                 Logger.info("&c" + player.getName() + " attempted to open unknown GUI: " + menuKey);
                 return;
             }
-            PlayerProfiles.getInstance().getInventoryManager().openInventory(targetGui, player, target, forced);
+            if (target.isOnline() && target.getPlayer() != null)
+            {
+                PlayerProfiles.getInstance().getInventoryManager().openOnlineInventory(targetGui, player, target.getPlayer(), forced);
+            }
+            else
+            {
+                PlayerProfiles.getInstance().getInventoryManager().openInventory(targetGui, player, target, forced);
+            }
             return;
         }
 
-        if (actionTag.equalsIgnoreCase("[ZMENU] ") || actionTag.equalsIgnoreCase("[ZM] ")) {
+        if (actionTag.equalsIgnoreCase("[ZMENU] ") || actionTag.equalsIgnoreCase("[ZM] "))
+        {
             player.closeInventory();
             String plainTask = stripColors(parsedTask).trim();
             String commandLine = plainTask.startsWith("zmenu open ") || plainTask.startsWith("zm open ")

@@ -371,6 +371,49 @@ public class BehaviorChecks {
                 com.muhammaddaffa.playerprofiles.utils.ClickManager.ensureZMenuPlayerScope("pay 9RHC 1000", "MinedKibbles21")
         );
 
-        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, and operator zmenu actions.");
+        // Verify Folia helpers and cross-region target snapshot fallback behavior outside live server
+        assert com.muhammaddaffa.playerprofiles.utils.Utils.isOwnedByCurrentRegion(null);
+        java.util.concurrent.atomic.AtomicBoolean actionRan = new java.util.concurrent.atomic.AtomicBoolean(false);
+        com.muhammaddaffa.playerprofiles.utils.Utils.runOnGlobalThread(() -> actionRan.set(true));
+        assert actionRan.get() : "runOnGlobalThread should execute immediately when server is null";
+
+        UUID snapshotUuid = UUID.randomUUID();
+        com.muhammaddaffa.playerprofiles.inventory.ProfileTarget.CapturedTargetState snapshotState =
+                new com.muhammaddaffa.playerprofiles.inventory.ProfileTarget.CapturedTargetState(
+                        null,
+                        snapshotUuid,
+                        "9RHC",
+                        "9RHC",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        java.util.Collections.emptyMap(),
+                        20.0,
+                        0.5f,
+                        12,
+                        42,
+                        "SURVIVAL",
+                        "world",
+                        null,
+                        java.util.List.of("spawn"),
+                        true,
+                        15L,
+                        false,
+                        false,
+                        java.util.Map.of("%essentials_nickname%", "NineRHC")
+                );
+        assert snapshotState.isCrossRegionSnapshot();
+        assert "9RHC".equals(snapshotState.getName());
+        assert snapshotState.getHealth() == 20.0;
+        assert snapshotState.getPing() == 42;
+        assert snapshotState.isInCombat();
+        assert snapshotState.getCombatRemainingSeconds() == 15L;
+        assert java.util.List.of("spawn").equals(snapshotState.getCapturedRegions());
+        assert "NineRHC".equals(snapshotState.getCapturedPlaceholders().get("%essentials_nickname%"));
+
+        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
     }
 }

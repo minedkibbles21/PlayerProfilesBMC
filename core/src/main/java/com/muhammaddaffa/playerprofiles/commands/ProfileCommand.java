@@ -95,19 +95,22 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
         }
 
         Player onlineTarget = Bukkit.getPlayer(targetQuery);
-        if (onlineTarget != null && onlineTarget.isOnline()) {
-            inventoryManager.openInventory(null, player, onlineTarget);
+        if (onlineTarget != null && onlineTarget.isOnline())
+        {
+            inventoryManager.openOnlineInventory(null, player, onlineTarget, false);
             return true;
         }
 
-        PlayerDataLoader.loadTargetAsync(targetQuery, target -> {
-            if (target == null) {
-                sender.sendMessage(Utils.color(ConfigValue.INVALID_PLAYER
+        PlayerDataLoader.loadTargetAsync(targetQuery, target ->
+        {
+            if (target == null)
+            {
+                Utils.sendOnOwnerThread(sender, ConfigValue.INVALID_PLAYER
                         .replace("{prefix}", ConfigValue.PREFIX)
-                        .replace("{player}", targetQuery)));
+                        .replace("{player}", targetQuery));
                 return;
             }
-            Executor.entity(player, () -> inventoryManager.openInventory(null, player, target));
+            Utils.runOnEntityThread(player, () -> inventoryManager.openInventory(null, player, target));
         });
         return true;
     }

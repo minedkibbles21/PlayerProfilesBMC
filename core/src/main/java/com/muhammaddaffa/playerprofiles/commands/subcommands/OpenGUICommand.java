@@ -67,19 +67,22 @@ public class OpenGUICommand extends SubCommand {
 
         String targetQuery = args[2];
         Player onlineTarget = Bukkit.getPlayer(targetQuery);
-        if (onlineTarget != null && onlineTarget.isOnline()) {
-            plugin.getInventoryManager().openInventory(customGUI, player, onlineTarget, true);
+        if (onlineTarget != null && onlineTarget.isOnline())
+        {
+            plugin.getInventoryManager().openOnlineInventory(customGUI, player, onlineTarget, true);
             return;
         }
 
-        com.muhammaddaffa.playerprofiles.utils.PlayerDataLoader.loadTargetAsync(targetQuery, target -> {
-            if (target == null) {
-                sender.sendMessage(Utils.color(ConfigValue.INVALID_PLAYER
+        com.muhammaddaffa.playerprofiles.utils.PlayerDataLoader.loadTargetAsync(targetQuery, target ->
+        {
+            if (target == null)
+            {
+                Utils.sendOnOwnerThread(sender, ConfigValue.INVALID_PLAYER
                         .replace("{prefix}", ConfigValue.PREFIX)
-                        .replace("{player}", targetQuery)));
+                        .replace("{player}", targetQuery));
                 return;
             }
-            com.muhammaddaffa.mdlib.utils.Executor.entity(player, () ->
+            Utils.runOnEntityThread(player, () ->
                     plugin.getInventoryManager().openInventory(customGUI, player, target, true));
         });
     }

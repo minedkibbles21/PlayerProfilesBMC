@@ -23,10 +23,10 @@ public class OpenProfileCommand extends SubCommand {
 
     @Override
     public @NotNull List<String> parseTabCompletion(PlayerProfiles plugin, CommandSender sender, String[] args) {
-        if(args.length == 2){
+        if (args.length == 2) {
             return Collections.singletonList("(target-player)");
         }
-        if(args.length == 3){
+        if (args.length == 3) {
             return Collections.singletonList("(open-for)");
         }
         return new ArrayList<>();
@@ -34,14 +34,15 @@ public class OpenProfileCommand extends SubCommand {
 
     @Override
     public void execute(PlayerProfiles plugin, CommandSender sender, String[] args) {
-        // The full command is /bmcplayerprofile openprofile (target) (for-player) - args length = 3
-        if(args.length < 3){
+        // The full command is /bmcplayerprofile openprofile (target) (for-player) -
+        // args length = 3
+        if (args.length < 3) {
             sender.sendMessage(Utils.color("&cUsage: /bmcplayerprofile openprofile (target) (for-player)"));
             return;
         }
         // Get the viewer player object
         Player player = Bukkit.getPlayer(args[2]);
-        if(player == null || !player.isOnline()){
+        if (player == null || !player.isOnline()) {
             sender.sendMessage(Utils.color(ConfigValue.INVALID_PLAYER
                     .replace("{prefix}", ConfigValue.PREFIX)
                     .replace("{player}", args[2])));
@@ -51,19 +52,19 @@ public class OpenProfileCommand extends SubCommand {
         String targetQuery = args[1];
         Player onlineTarget = Bukkit.getPlayer(targetQuery);
         if (onlineTarget != null && onlineTarget.isOnline()) {
-            plugin.getInventoryManager().openInventory(null, player, onlineTarget, true);
+            plugin.getInventoryManager().openOnlineInventory(null, player, onlineTarget, true);
             return;
         }
 
         com.muhammaddaffa.playerprofiles.utils.PlayerDataLoader.loadTargetAsync(targetQuery, target -> {
             if (target == null) {
-                sender.sendMessage(Utils.color(ConfigValue.INVALID_PLAYER
+                Utils.sendOnOwnerThread(sender, ConfigValue.INVALID_PLAYER
                         .replace("{prefix}", ConfigValue.PREFIX)
-                        .replace("{player}", targetQuery)));
+                        .replace("{player}", targetQuery));
                 return;
             }
-            com.muhammaddaffa.mdlib.utils.Executor.entity(player, () ->
-                    plugin.getInventoryManager().openInventory(null, player, target, true));
+            Utils.runOnEntityThread(player,
+                    () -> plugin.getInventoryManager().openInventory(null, player, target, true));
         });
     }
 

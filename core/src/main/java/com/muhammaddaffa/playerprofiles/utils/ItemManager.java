@@ -73,15 +73,23 @@ public class ItemManager {
         ItemBuilder builder = configuredBuilder(guiEntry, player, target, new ItemStack(Material.PLAYER_HEAD));
         String identifier = textValue.replace("{player}", player.getName()).replace("{target}", target.getName());
         try {
-            if (identifier.equals(player.getName())) {
+            if (identifier.equals(player.getName()))
+            {
                 builder.skull(player);
-            } else if (identifier.equals(target.getName())) {
-                if (target.isOnline() && target.getPlayer() != null) {
+            }
+            else if (identifier.equals(target.getName()))
+            {
+                if (target.isOnline() && target.getPlayer() != null && !target.isCrossRegionSnapshot() && Utils.isOwnedByCurrentRegion(target.getPlayer()))
+                {
                     builder.skull(target.getPlayer());
-                } else {
+                }
+                else
+                {
                     builder.skull(target.getOfflinePlayer());
                 }
-            } else {
+            }
+            else
+            {
                 builder.skull(identifier);
             }
         } catch (RuntimeException ex) {

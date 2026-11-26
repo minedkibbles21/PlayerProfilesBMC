@@ -13,10 +13,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CustomGUIManager {
 
-    private final Map<String, CustomGUI> guiMap = new HashMap<>();
+    private final Map<String, CustomGUI> guiMap = new ConcurrentHashMap<>();
 
     private final PlayerProfiles plugin;
     public CustomGUIManager(PlayerProfiles plugin){
@@ -35,40 +36,60 @@ public class CustomGUIManager {
         guiMap.clear();
     }
 
-    public void reloadCustomGUI(){
-        clearCustomGUI();
-        loadCustomGUI();
+    public void reloadCustomGUI()
+    {
+        Map<String, CustomGUI> reloadedMenus = new HashMap<>();
+        loadIntoMap(reloadedMenus);
+        guiMap.clear();
+        guiMap.putAll(reloadedMenus);
     }
 
-    public void loadCustomGUI() {
+    public void loadCustomGUI()
+    {
+        loadIntoMap(guiMap);
+    }
+
+    private void loadIntoMap(Map<String, CustomGUI> destinationMap)
+    {
         File directory = getMainDirectory();
-        if (!directory.isDirectory() && !directory.mkdirs()) {
+        if (!directory.isDirectory() && !directory.mkdirs())
+        {
             Logger.severe("Cannot create the custom-gui directory.");
             return;
         }
         File[] files = directory.listFiles();
-        if (files == null) {
+        if (files == null)
+        {
             Logger.severe("Cannot read the custom-gui directory.");
             return;
         }
-        if (files.length == 0) {
+        if (files.length == 0)
+        {
             plugin.saveResource("custom-gui/punish-gui.yml", false);
             files = directory.listFiles();
-            if (files == null) {
+            if (files == null)
+            {
                 Logger.severe("Cannot read the custom-gui directory.");
                 return;
             }
         }
-        for (File file : files) {
-            if (!file.isFile() || !file.getName().toLowerCase(Locale.ROOT).endsWith(".yml")) continue;
-            try {
+        for (File file : files)
+        {
+            if (!file.isFile() || !file.getName().toLowerCase(Locale.ROOT).endsWith(".yml"))
+            {
+                continue;
+            }
+            try
+            {
                 YamlConfiguration config = new YamlConfiguration();
                 config.load(file);
                 ItemsLoader.validateMenu(config);
                 List<GUIItem> items = ItemsLoader.readItems(config);
-                guiMap.put(file.getName(), new CustomGUI(file.getName(),
+                destinationMap.put(file.getName(), new CustomGUI(file.getName(),
                         Utils.color(config.getString("title", "Inventory")), config.getInt("size"), config, items));
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 // YAML parser messages can include arbitrary configuration contents.
                 Logger.severe("Skipping an invalid or unreadable custom GUI (" + ex.getClass().getSimpleName() + ").");
             }
