@@ -20,3 +20,32 @@ commands:
     aliases: []
   toggleprofile:
     aliases: []
+
+permissions:
+  playerprofiles.vp:
+    description: Allows using /vp and viewing profiles
+    default: false
+    children:
+      playerprofiles.vp.others: true
+      playerprofiles.vprofile: true
+      playerprofiles.vprofile.others: true
+      playerprofiles.profile: true
+      playerprofiles.profile.others: true
+  playerprofiles.vp.others:
+    description: Allows viewing other players' profiles via /vp <player>
+    default: false
+  playerprofiles.vprofile:
+    description: Allows viewing your own profile via /vprofile
+    default: false
+  playerprofiles.vprofile.others:
+    description: Allows viewing other players' profiles via /vprofile <player>
+    default: false
+  playerprofiles.profile:
+    description: Allows opening your own profile
+    default: false
+  playerprofiles.profile.others:
+    description: Allows opening other players' profiles
+    default: false
+  playerprofiles.admin:
+    description: Full administrative access to BMCPlayerProfiles
+    default: op

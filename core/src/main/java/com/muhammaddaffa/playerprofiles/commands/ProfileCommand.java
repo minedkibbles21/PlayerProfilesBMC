@@ -41,10 +41,10 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
 
         InventoryManager inventoryManager = plugin.getInventoryManager();
         if (args.length == 0) {
-            if (!player.hasPermission("playerprofiles.vprofile") && !player.hasPermission("playerprofiles.profile")) {
+            if (!InventoryManager.hasOwnViewPermission(player)) {
                 player.sendMessage(Utils.color(ConfigValue.NO_PERMISSION
                         .replace("{prefix}", ConfigValue.PREFIX)
-                        .replace("{permission}", "playerprofiles.vprofile")));
+                        .replace("{permission}", "playerprofiles.vp")));
                 return true;
             }
             inventoryManager.openInventory(null, player, player);
@@ -57,10 +57,10 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("playerprofiles.vprofile.others") && !player.hasPermission("playerprofiles.profile.others")) {
+        if (!InventoryManager.hasOthersViewPermission(player)) {
             player.sendMessage(Utils.color(ConfigValue.NO_PERMISSION
                     .replace("{prefix}", ConfigValue.PREFIX)
-                    .replace("{permission}", "playerprofiles.vprofile.others")));
+                    .replace("{permission}", "playerprofiles.vp.others")));
             return true;
         }
 
@@ -88,7 +88,7 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, @NotNull String[] args) {
-        if (args.length == 1 && (sender.hasPermission("playerprofiles.vprofile.others") || sender.hasPermission("playerprofiles.profile.others"))) {
+        if (args.length == 1 && InventoryManager.hasOthersViewPermission(sender)) {
             return null;
         }
         return new ArrayList<>();

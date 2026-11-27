@@ -99,7 +99,7 @@ All messages, GUI titles, item names, and lore entries support multiple color me
 
 | Command | Usage | Description | Permission |
 |---|---|---|---|
-| `/vprofile` | `/vprofile [player]` | Open your own or another player's profile | `playerprofiles.vprofile` (own)<br>`playerprofiles.vprofile.others` (others) |
+| `/vprofile` | `/vprofile [player]` | Open your own or another player's profile | `playerprofiles.vp` (own & others)<br>`playerprofiles.vprofile` (own)<br>`playerprofiles.vprofile.others` (others) |
 | `/bmcplayerprofilereload` | `/bmcplayerprofilereload` | Dedicated reload for all configuration files and custom menus | `playerprofiles.admin` |
 | `/bmcplayerprofile help` | `/bmcplayerprofile help` | Show administrative help menu | `playerprofiles.admin` |
 | `/bmcplayerprofile opengui` | `/bmcplayerprofile opengui <player> <target> <gui>` | Open a custom menu for a player | `playerprofiles.admin` |

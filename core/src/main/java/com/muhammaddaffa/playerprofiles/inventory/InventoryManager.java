@@ -172,9 +172,10 @@ public class InventoryManager {
             }
         }
         boolean isOwner = player.getUniqueId().equals(target.getUniqueId());
-        String permission = isOwner ? "playerprofiles.profile" : "playerprofiles.profile.others";
-        if (!player.hasPermission(permission)) {
-            tell(player, ConfigValue.NO_PERMISSION.replace("{permission}", permission));
+        boolean permitted = isOwner ? hasOwnViewPermission(player) : hasOthersViewPermission(player);
+        if (!permitted) {
+            String missingPermission = isOwner ? "playerprofiles.vp" : "playerprofiles.profile.others";
+            tell(player, ConfigValue.NO_PERMISSION.replace("{permission}", missingPermission));
             return false;
         }
         // Owners must still be able to open their own menu to unlock their profile.
@@ -248,6 +249,23 @@ public class InventoryManager {
             }
         }
         return true;
+    }
+
+    public static boolean hasOwnViewPermission(org.bukkit.permissions.Permissible permissible) {
+        return permissible != null && (permissible.hasPermission("playerprofiles.vp")
+                || permissible.hasPermission("playerprofiles.vprofile")
+                || permissible.hasPermission("playerprofiles.profile"));
+    }
+
+    public static boolean hasOthersViewPermission(org.bukkit.permissions.Permissible permissible) {
+        if (permissible == null) return false;
+        if (permissible.hasPermission("playerprofiles.vp.others")
+                || permissible.hasPermission("playerprofiles.vprofile.others")
+                || permissible.hasPermission("playerprofiles.profile.others")) {
+            return true;
+        }
+        return permissible.hasPermission("playerprofiles.vp")
+                && !permissible.isPermissionSet("playerprofiles.vp.others");
     }
 
     private void tell(Player player, String message) {

@@ -414,6 +414,38 @@ public class BehaviorChecks {
         assert java.util.List.of("spawn").equals(snapshotState.getCapturedRegions());
         assert "NineRHC".equals(snapshotState.getCapturedPlaceholders().get("%essentials_nickname%"));
 
+        // Verify playerprofiles.vp permission registration and view permission logic
+        YamlConfiguration pluginDescriptor = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/plugin.yml"));
+        assert pluginDescriptor.isConfigurationSection("permissions.playerprofiles.vp")
+                : "plugin.yml should declare playerprofiles.vp";
+        org.bukkit.permissions.Permissible vpHolder = createPermissible(java.util.Set.of("playerprofiles.vp"), java.util.Set.of());
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOwnViewPermission(vpHolder);
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOthersViewPermission(vpHolder);
+        org.bukkit.permissions.Permissible vpOwnOnly = createPermissible(java.util.Set.of("playerprofiles.vp"), java.util.Set.of("playerprofiles.vp.others"));
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOwnViewPermission(vpOwnOnly);
+        assert !com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOthersViewPermission(vpOwnOnly);
+        org.bukkit.permissions.Permissible noPerms = createPermissible(java.util.Set.of(), java.util.Set.of());
+        assert !com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOwnViewPermission(noPerms);
+        assert !com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOthersViewPermission(noPerms);
+
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
+    }
+
+    private static org.bukkit.permissions.Permissible createPermissible(java.util.Set<String> granted, java.util.Set<String> explicitlySetDenied) {
+        return (org.bukkit.permissions.Permissible) java.lang.reflect.Proxy.newProxyInstance(
+                BehaviorChecks.class.getClassLoader(),
+                new Class<?>[]{org.bukkit.permissions.Permissible.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "hasPermission" -> {
+                        String perm = String.valueOf(args[0]);
+                        yield granted.contains(perm) && !explicitlySetDenied.contains(perm);
+                    }
+                    case "isPermissionSet" -> {
+                        String perm = String.valueOf(args[0]);
+                        yield granted.contains(perm) || explicitlySetDenied.contains(perm);
+                    }
+                    default -> false;
+                }
+        );
     }
 }
