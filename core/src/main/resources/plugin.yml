@@ -46,6 +46,51 @@ permissions:
   playerprofiles.profile.others:
     description: Allows opening other players' profiles
     default: false
+  playerprofiles.reload:
+    description: Allows reloading plugin configurations via /bmcplayerprofilereload or /bmcplayerprofile reload
+    default: false
+  playerprofiles.combattimer:
+    description: Allows viewing or setting the combat timer via /bmcplayerprofile setcombattimer or combattimer
+    default: false
+  playerprofiles.setcombattimer:
+    description: Alias permission for viewing or setting the combat timer
+    default: false
+  playerprofiles.listgui:
+    description: Allows listing loaded custom GUIs via /bmcplayerprofile listgui
+    default: false
+  playerprofiles.openprofile:
+    description: Allows force-opening a player profile for someone via /bmcplayerprofile openprofile
+    default: false
+  playerprofiles.opengui:
+    description: Allows opening a custom GUI for a player via /bmcplayerprofile opengui
+    default: false
+  playerprofiles.lockprofile.others:
+    description: Allows locking another player's profile via /lockprofile
+    default: false
+  playerprofiles.unlockprofile.others:
+    description: Allows unlocking another player's profile via /unlockprofile
+    default: false
+  playerprofiles.toggleprofile.others:
+    description: Allows toggling another player's profile lock via /toggleprofile
+    default: false
+  playerprofiles.report:
+    description: Allows submitting player reports via /bmcplayerprofile reportwebhook
+    default: false
+  playerprofiles.staff:
+    description: Receives in-game player report alerts
+    default: false
   playerprofiles.admin:
     description: Full administrative access to BMCPlayerProfiles
     default: op
+    children:
+      playerprofiles.reload: true
+      playerprofiles.combattimer: true
+      playerprofiles.setcombattimer: true
+      playerprofiles.listgui: true
+      playerprofiles.openprofile: true
+      playerprofiles.opengui: true
+      playerprofiles.lockprofile.others: true
+      playerprofiles.unlockprofile.others: true
+      playerprofiles.toggleprofile.others: true
+      playerprofiles.report: true
+      playerprofiles.staff: true

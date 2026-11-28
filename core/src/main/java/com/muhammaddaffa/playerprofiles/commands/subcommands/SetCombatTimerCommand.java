@@ -16,7 +16,12 @@ public class SetCombatTimerCommand extends SubCommand {
 
     @Override
     public @Nullable String getPermission() {
-        return "playerprofiles.admin";
+        return "playerprofiles.combattimer";
+    }
+
+    @Override
+    public boolean isPermitted(CommandSender sender) {
+        return super.isPermitted(sender) || sender.hasPermission("playerprofiles.setcombattimer");
     }
 
     @Override

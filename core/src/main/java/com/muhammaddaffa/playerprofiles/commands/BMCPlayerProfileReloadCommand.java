@@ -29,10 +29,10 @@ public class BMCPlayerProfileReloadCommand implements CommandExecutor, TabComple
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, @NotNull String[] args) {
-        if (!sender.hasPermission("playerprofiles.admin")) {
+        if (!sender.hasPermission("playerprofiles.admin") && !sender.hasPermission("playerprofiles.reload")) {
             sender.sendMessage(Utils.color(ConfigValue.NO_PERMISSION
                     .replace("{prefix}", ConfigValue.PREFIX)
-                    .replace("{permission}", "playerprofiles.admin")));
+                    .replace("{permission}", "playerprofiles.reload")));
             return true;
         }
 

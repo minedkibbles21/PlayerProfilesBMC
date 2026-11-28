@@ -15,7 +15,7 @@ public class ReloadCommand extends SubCommand {
 
     @Override
     public @Nullable String getPermission() {
-        return "playerprofiles.admin";
+        return "playerprofiles.reload";
     }
 
     @Override

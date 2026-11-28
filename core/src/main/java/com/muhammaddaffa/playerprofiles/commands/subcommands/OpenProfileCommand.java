@@ -18,7 +18,7 @@ public class OpenProfileCommand extends SubCommand {
 
     @Override
     public @Nullable String getPermission() {
-        return "playerprofiles.admin";
+        return "playerprofiles.openprofile";
     }
 
     @Override

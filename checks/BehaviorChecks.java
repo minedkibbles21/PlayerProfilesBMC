@@ -428,13 +428,58 @@ public class BehaviorChecks {
         assert !com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOwnViewPermission(noPerms);
         assert !com.muhammaddaffa.playerprofiles.inventory.InventoryManager.hasOthersViewPermission(noPerms);
 
+        // Verify granular admin subcommand permission modules
+        for (String permNode : java.util.List.of(
+                "playerprofiles.reload",
+                "playerprofiles.combattimer",
+                "playerprofiles.setcombattimer",
+                "playerprofiles.listgui",
+                "playerprofiles.openprofile",
+                "playerprofiles.opengui")) {
+            assert pluginDescriptor.isConfigurationSection("permissions." + permNode)
+                    : "plugin.yml should declare " + permNode;
+        }
+        com.muhammaddaffa.playerprofiles.commands.subcommands.ReloadCommand reloadSub =
+                new com.muhammaddaffa.playerprofiles.commands.subcommands.ReloadCommand();
+        com.muhammaddaffa.playerprofiles.commands.subcommands.SetCombatTimerCommand combatSub =
+                new com.muhammaddaffa.playerprofiles.commands.subcommands.SetCombatTimerCommand();
+        com.muhammaddaffa.playerprofiles.commands.subcommands.ListGUICommand listGuiSub =
+                new com.muhammaddaffa.playerprofiles.commands.subcommands.ListGUICommand();
+        com.muhammaddaffa.playerprofiles.commands.subcommands.OpenProfileCommand openProfileSub =
+                new com.muhammaddaffa.playerprofiles.commands.subcommands.OpenProfileCommand();
+        com.muhammaddaffa.playerprofiles.commands.subcommands.OpenGUICommand openGuiSub =
+                new com.muhammaddaffa.playerprofiles.commands.subcommands.OpenGUICommand();
+
+        org.bukkit.command.CommandSender reloadOnly = createSender(java.util.Set.of("playerprofiles.reload"));
+        assert reloadSub.isPermitted(reloadOnly);
+        assert !combatSub.isPermitted(reloadOnly);
+        assert !listGuiSub.isPermitted(reloadOnly);
+
+        org.bukkit.command.CommandSender combatOnly = createSender(java.util.Set.of("playerprofiles.combattimer"));
+        assert combatSub.isPermitted(combatOnly);
+        assert combatSub.isPermitted(createSender(java.util.Set.of("playerprofiles.setcombattimer")));
+        assert listGuiSub.isPermitted(createSender(java.util.Set.of("playerprofiles.listgui")));
+        assert openProfileSub.isPermitted(createSender(java.util.Set.of("playerprofiles.openprofile")));
+        assert openGuiSub.isPermitted(createSender(java.util.Set.of("playerprofiles.opengui")));
+
+        org.bukkit.command.CommandSender adminHolder = createSender(java.util.Set.of("playerprofiles.admin"));
+        assert reloadSub.isPermitted(adminHolder)
+                && combatSub.isPermitted(adminHolder)
+                && listGuiSub.isPermitted(adminHolder)
+                && openProfileSub.isPermitted(adminHolder)
+                && openGuiSub.isPermitted(adminHolder);
+
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
     }
 
-    private static org.bukkit.permissions.Permissible createPermissible(java.util.Set<String> granted, java.util.Set<String> explicitlySetDenied) {
-        return (org.bukkit.permissions.Permissible) java.lang.reflect.Proxy.newProxyInstance(
+    private static org.bukkit.command.CommandSender createSender(java.util.Set<String> granted) {
+        return createPermissible(granted, java.util.Set.of());
+    }
+
+    private static org.bukkit.command.CommandSender createPermissible(java.util.Set<String> granted, java.util.Set<String> explicitlySetDenied) {
+        return (org.bukkit.command.CommandSender) java.lang.reflect.Proxy.newProxyInstance(
                 BehaviorChecks.class.getClassLoader(),
-                new Class<?>[]{org.bukkit.permissions.Permissible.class},
+                new Class<?>[]{org.bukkit.command.CommandSender.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "hasPermission" -> {
                         String perm = String.valueOf(args[0]);

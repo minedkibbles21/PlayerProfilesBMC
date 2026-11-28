@@ -59,10 +59,10 @@ public class MainCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (subCommand.getPermission() != null && !sender.hasPermission(subCommand.getPermission())) {
+        if (!subCommand.isPermitted(sender)) {
             sender.sendMessage(Utils.color(ConfigValue.NO_PERMISSION
                     .replace("{prefix}", ConfigValue.PREFIX)
-                    .replace("{permission}", subCommand.getPermission())));
+                    .replace("{permission}", String.valueOf(subCommand.getPermission()))));
             return true;
         }
 
@@ -73,7 +73,12 @@ public class MainCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, String[] args) {
         if (args.length == 1) {
-            List<String> completionOptions = new ArrayList<>(this.subCommandMap.keySet());
+            List<String> completionOptions = new ArrayList<>();
+            for (Map.Entry<String, SubCommand> entry : this.subCommandMap.entrySet()) {
+                if (entry.getValue().isPermitted(sender)) {
+                    completionOptions.add(entry.getKey());
+                }
+            }
             if (!completionOptions.contains("help")) {
                 completionOptions.add("help");
             }
@@ -84,7 +89,7 @@ public class MainCommand implements CommandExecutor, TabCompleter {
             SubCommand subCommand = this.subCommandMap.get(args[0].toLowerCase());
             if (subCommand == null) return null;
 
-            if (subCommand.getPermission() == null || sender.hasPermission(subCommand.getPermission())) {
+            if (subCommand.isPermitted(sender)) {
                 return subCommand.parseTabCompletion(plugin, sender, args);
             }
             return new ArrayList<>();

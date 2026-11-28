@@ -15,7 +15,7 @@ public class ListGUICommand extends SubCommand {
 
     @Override
     public @Nullable String getPermission() {
-        return "playerprofiles.admin";
+        return "playerprofiles.listgui";
     }
 
     @Override
