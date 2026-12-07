@@ -10,7 +10,8 @@ import type {
 } from '../types/studio';
 import { parseJavaMenu, serializeJavaMenu } from '../utils/yamlParsers';
 import { stripMinecraftColors, replacePlaceholders } from '../utils/mcText';
-import { McFormattedLine, shortMaterialTag } from './McFormattedLine';
+import { McFormattedLine } from './McFormattedLine';
+import { McItemSprite } from './McItemSprite';
 
 interface ChestGridStudioProps {
   file: WorkspaceFile;
@@ -55,6 +56,7 @@ export function ChestGridStudio({
 }: ChestGridStudioProps) {
   const [viewerRole, setViewerRole] = useState<ViewerRole>('visitor');
   const [showFillItems, setShowFillItems] = useState(true);
+  const [simulateGeared, setSimulateGeared] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<number>(4);
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
   const [rawMode, setRawMode] = useState(false);
@@ -197,6 +199,14 @@ export function ChestGridStudio({
             <button
               type="button"
               className="btn"
+              aria-pressed={simulateGeared}
+              onClick={() => setSimulateGeared((v) => !v)}
+            >
+              {simulateGeared ? 'Empty gear slots' : 'Simulate equipped gear'}
+            </button>
+            <button
+              type="button"
+              className="btn"
               aria-pressed={showFillItems}
               onClick={() => setShowFillItems((v) => !v)}
             >
@@ -324,21 +334,27 @@ export function ChestGridStudio({
           </div>
         ) : (
           <div className="chest-stage">
-            <div className="chest-frame" aria-label="Minecraft chest inventory preview">
-              <div className="chest-heading">
-                <McFormattedLine text={menu.title} context={context} defaultColor="#d4d4d8" />
+            <div className="mc-chest-panel" aria-label="Minecraft chest inventory preview">
+              <div className="mc-gui-head">
+                <div className="mc-gui-head__plate">
+                  <McFormattedLine text={menu.title} context={context} defaultColor="#e2e2e5" />
+                </div>
+                <span className="mc-gui-head__kind mono">{rows}x9 Java GUI</span>
               </div>
-              <div className="chest-grid" role="grid" aria-label="Inventory slots">
+              <div className="mc-chest-grid" role="grid" aria-label="Inventory slots">
                 {Array.from({ length: slotCount }, (_, slotIdx) => {
                   const item = slotItemMap.get(slotIdx);
                   const isFill = !item && menu.fillItems.enabled && showFillItems;
                   const isSelected = selectedSlot === slotIdx;
                   const isEquip = item ? EQUIP_SLOT_LABELS.has(item.type.toUpperCase()) : false;
-                  const tagText = item
-                    ? shortMaterialTag(item.material)
-                    : isFill
-                      ? 'FILL'
-                      : '';
+                  const spriteMaterial =
+                    item
+                      ? simulateGeared && isEquip
+                        ? item.type
+                        : item.material
+                      : isFill
+                        ? menu.fillItems.material
+                        : '';
                   const ariaTitle = item
                     ? stripMinecraftColors(replacePlaceholders(item.name, context))
                     : isFill
@@ -350,12 +366,12 @@ export function ChestGridStudio({
                       key={slotIdx}
                       type="button"
                       className={[
-                        'chest-slot',
-                        item ? 'chest-slot--occupied' : '',
-                        isFill ? 'chest-slot--fill' : '',
-                        item?.glowing ? 'chest-slot--glow' : '',
-                        isEquip ? 'chest-slot--equip' : '',
-                        isSelected ? 'chest-slot--selected' : ''
+                        'mc-slot',
+                        item ? 'mc-slot--occupied' : '',
+                        isFill ? 'mc-slot--fill' : '',
+                        item?.glowing ? 'mc-slot--glow' : '',
+                        isEquip ? 'mc-slot--equip' : '',
+                        isSelected ? 'mc-slot--selected' : ''
                       ]
                         .filter(Boolean)
                         .join(' ')}
@@ -367,8 +383,14 @@ export function ChestGridStudio({
                       onFocus={() => setHoveredSlot(slotIdx)}
                       onBlur={() => setHoveredSlot(null)}
                     >
-                      <span className="slot-idx mono">{slotIdx}</span>
-                      {tagText && <span className="slot-mat mono">{tagText}</span>}
+                      <span className="mc-slot__idx mono">{slotIdx}</span>
+                      {spriteMaterial && (
+                        <McItemSprite
+                          material={spriteMaterial}
+                          itemType={simulateGeared && isEquip && item ? item.type : 'DUMMY'}
+                          size={30}
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -384,8 +406,19 @@ export function ChestGridStudio({
               </div>
               {tooltipItem ? (
                 <div className="mc-tooltip">
-                  <div className="mc-tooltip__name">
-                    <McFormattedLine text={tooltipItem.name} context={context} />
+                  <div className="mc-tooltip__header">
+                    <McItemSprite
+                      material={
+                        simulateGeared && EQUIP_SLOT_LABELS.has(tooltipItem.type.toUpperCase())
+                          ? tooltipItem.type
+                          : tooltipItem.material
+                      }
+                      itemType={tooltipItem.type}
+                      size={22}
+                    />
+                    <div className="mc-tooltip__name">
+                      <McFormattedLine text={tooltipItem.name} context={context} />
+                    </div>
                   </div>
                   {tooltipItem.lore.map((line, i) => (
                     <div key={i} className="mc-tooltip__lore">

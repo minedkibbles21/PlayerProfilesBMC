@@ -79,6 +79,9 @@ permissions:
   playerprofiles.staff:
     description: Receives in-game player report alerts
     default: false
+  playerprofiles.web:
+    description: Allows opening the web GUI editor link via /vp web
+    default: false
   playerprofiles.admin:
     description: Full administrative access to BMCPlayerProfiles
     default: op
@@ -94,3 +97,4 @@ permissions:
       playerprofiles.toggleprofile.others: true
       playerprofiles.report: true
       playerprofiles.staff: true
+      playerprofiles.web: true

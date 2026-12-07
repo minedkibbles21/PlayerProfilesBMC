@@ -5,6 +5,7 @@ import { parseBedrockMenu, parseJavaMenu, serializeJavaMenu } from '../utils/yam
 import { autoConvertJavaToBedrock, serializeBedrockMenuYaml } from '../utils/bedrockConverter';
 import { replacePlaceholders, toBedrockText } from '../utils/mcText';
 import { McFormattedLine } from './McFormattedLine';
+import { McItemSprite } from './McItemSprite';
 
 interface BedrockStudioProps {
   activeFile: WorkspaceFile;
@@ -17,13 +18,31 @@ interface BedrockStudioProps {
 type EquipmentSimMode = 'HYBRID' | 'FORM_ONLY' | 'VISUAL_CHEST';
 
 const SAMPLE_GEAR = [
-  { slot: 'Helmet', label: 'Netherite Helmet', detail: 'Protection IV, Unbreaking III | itemModel: bendersmc:air_crown' },
-  { slot: 'Chestplate', label: 'Netherite Chestplate', detail: 'Protection IV, Mending' },
-  { slot: 'Leggings', label: 'Netherite Leggings', detail: 'Protection IV, Swift Sneak III' },
-  { slot: 'Boots', label: 'Netherite Boots', detail: 'Feather Falling IV, Depth Strider III' },
-  { slot: 'Main Hand', label: 'Water Scroll', detail: 'customModelData: 1042 | Custom lore active' },
-  { slot: 'Off Hand', label: 'Totem of Undying', detail: 'Vanilla texture' }
+  { slot: 'Helmet', type: 'HELMET', label: 'Netherite Helmet', detail: 'Protection IV | bendersmc:air_crown' },
+  { slot: 'Chestplate', type: 'CHESTPLATE', label: 'Netherite Chestplate', detail: 'Protection IV, Mending' },
+  { slot: 'Leggings', type: 'LEGGINGS', label: 'Netherite Leggings', detail: 'Protection IV, Swift Sneak III' },
+  { slot: 'Boots', type: 'BOOTS', label: 'Netherite Boots', detail: 'Feather Falling IV' },
+  { slot: 'Main Hand', type: 'MAIN_HAND', label: 'Water Scroll', detail: 'customModelData: 1042' },
+  { slot: 'Off Hand', type: 'OFF_HAND', label: 'Totem of Undying', detail: 'Vanilla texture' }
 ];
+
+function iconToMaterial(icon: string, iconType: string): { material: string; type: string } {
+  const clean = icon.trim().toLowerCase();
+  if (iconType === 'URL' || clean.includes('mc-heads') || clean.includes('avatar')) {
+    return { material: 'head;{target}', type: 'DUMMY' };
+  }
+  if (clean.includes('diamond_chestplate')) return { material: 'DIAMOND_CHESTPLATE', type: 'CHESTPLATE' };
+  if (clean.includes('redstone')) return { material: 'REDSTONE', type: 'DUMMY' };
+  if (clean.includes('ender_pearl') || clean.includes('emerald')) return { material: 'EMERALD', type: 'DUMMY' };
+  if (clean.includes('gold_ingot') || clean.includes('sunflower')) return { material: 'SUNFLOWER', type: 'DUMMY' };
+  if (clean.includes('dye_powder_red') || clean.includes('red_dye')) return { material: 'RED_DYE', type: 'DUMMY' };
+  if (clean.includes('nether_star')) return { material: 'NETHER_STAR', type: 'DUMMY' };
+  if (clean.includes('gold_boots')) return { material: 'GOLDEN_BOOTS', type: 'BOOTS' };
+  if (clean.includes('diamond_axe')) return { material: 'DIAMOND_AXE', type: 'DUMMY' };
+  if (clean.includes('paper')) return { material: 'PAPER', type: 'DUMMY' };
+  if (clean.includes('arrow')) return { material: 'ARROW', type: 'DUMMY' };
+  return { material: 'NETHER_STAR', type: 'DUMMY' };
+}
 
 export function BedrockStudio({
   activeFile,
@@ -206,8 +225,8 @@ export function BedrockStudio({
               {parsedBedrock.menu.content && (
                 <div className="cumulus-content">
                   {parsedBedrock.menu.showAvatarHeader && (
-                    <div className="cumulus-avatar mono" aria-label="Target player avatar slot">
-                      {context.target.slice(0, 2).toUpperCase()}
+                    <div className="cumulus-avatar" aria-label="Target player avatar slot">
+                      <McItemSprite material="head;{target}" size={32} />
                     </div>
                   )}
                   <div className="cumulus-lines">
@@ -224,6 +243,7 @@ export function BedrockStudio({
                 <div className="cumulus-buttons">
                   {parsedBedrock.menu.buttons.map((btn) => {
                     const [line1, line2] = toBedrockText(btn.text).split('\n');
+                    const sprite = iconToMaterial(btn.icon, btn.iconType);
                     return (
                       <button
                         key={btn.id}
@@ -231,8 +251,8 @@ export function BedrockStudio({
                         className="cumulus-btn"
                         onClick={() => simulateActions(btn.id, btn.actions)}
                       >
-                        <span className="cumulus-btn__icon mono" aria-hidden="true">
-                          {btn.iconType === 'NONE' ? 'ACT' : btn.iconType === 'URL' ? 'URL' : 'TEX'}
+                        <span className="cumulus-btn__icon" aria-hidden="true">
+                          <McItemSprite material={sprite.material} itemType={sprite.type} size={26} />
                         </span>
                         <span className="cumulus-btn__text">
                           <span>
@@ -240,7 +260,7 @@ export function BedrockStudio({
                           </span>
                           {line2 && (
                             <span className="cumulus-btn__sub">
-                              <McFormattedLine text={line2} context={context} defaultColor="#aaaaaa" />
+                              <McFormattedLine text={line2} context={context} defaultColor="#b5bac4" />
                             </span>
                           )}
                         </span>
@@ -356,7 +376,9 @@ export function BedrockStudio({
                       className="cumulus-btn cumulus-btn--highlight"
                       onClick={() => setEquipScreen('chest')}
                     >
-                      <span className="cumulus-btn__icon mono">9x1</span>
+                      <span className="cumulus-btn__icon">
+                        <McItemSprite material="CHEST" size={24} />
+                      </span>
                       <span className="cumulus-btn__text">
                         <span>Chest strip</span>
                       </span>
@@ -372,7 +394,9 @@ export function BedrockStudio({
                         setEquipScreen('detail');
                       }}
                     >
-                      <span className="cumulus-btn__icon mono">{g.slot.slice(0, 3).toUpperCase()}</span>
+                      <span className="cumulus-btn__icon">
+                        <McItemSprite material={g.type} itemType={g.type} size={24} />
+                      </span>
                       <span className="cumulus-btn__text">
                         <span>{g.slot}: {g.label}</span>
                         <span className="cumulus-btn__sub">{g.detail}</span>
@@ -383,9 +407,14 @@ export function BedrockStudio({
               )}
 
               {equipScreen === 'chest' && (
-                <div className="compact-chest">
-                  <p className="panel-meta">Compact 9-slot Visual Chest Strip (Geyser renders custom itemModel/glint):</p>
-                  <div className="chest-grid">
+                <div className="compact-chest mc-chest-panel">
+                  <div className="mc-gui-head">
+                    <div className="mc-gui-head__plate">
+                      <span>{context.target}'s Equipment</span>
+                    </div>
+                    <span className="mc-gui-head__kind mono">9x1 Strip</span>
+                  </div>
+                  <div className="mc-chest-grid">
                     {Array.from({ length: 9 }, (_, i) => {
                       const item = SAMPLE_GEAR[i];
                       const isBack = i === 8;
@@ -393,15 +422,18 @@ export function BedrockStudio({
                         <button
                           key={i}
                           type="button"
-                          className={`chest-slot ${item ? 'chest-slot--equip' : isBack ? 'chest-slot--selected' : ''}`}
+                          className={`mc-slot ${item ? 'mc-slot--equip' : isBack ? 'mc-slot--selected' : ''}`}
+                          aria-label={isBack ? 'Back to Equipment Form' : item ? item.label : `Empty strip slot ${i}`}
                           onClick={() => {
                             if (isBack) setEquipScreen('form');
                           }}
                         >
-                          <span className="slot-idx mono">{i}</span>
-                          <span className="slot-mat mono">
-                            {isBack ? 'BACK' : item ? item.slot.slice(0, 4).toUpperCase() : ''}
-                          </span>
+                          <span className="mc-slot__idx mono">{i}</span>
+                          {isBack ? (
+                            <McItemSprite material="ARROW" size={28} />
+                          ) : item ? (
+                            <McItemSprite material={item.type} itemType={item.type} size={28} />
+                          ) : null}
                         </button>
                       );
                     })}

@@ -1,5 +1,23 @@
 [
  {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "Settled",
+  "nav": "compact single-row workspace bar",
+  "footer": "none",
+  "imagery": "built UI",
+  "photos": [],
+  "entry": "workspace header",
+  "signature": "pixel-icon chest grid + 3-pane Console hairline IDE",
+  "waived": [],
+  "prompt": "BMCPlayerProfiles Studio aesthetic full redesign",
+  "date": "2026-12-07"
+ },
+ {
   "scope": "app",
   "shape": "app screen",
   "theme": "console",

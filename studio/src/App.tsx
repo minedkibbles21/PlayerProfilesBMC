@@ -368,86 +368,91 @@ export function App() {
       <header className="studio-bar">
         <div className="studio-bar__inner container">
           <div className="studio-brand">
-            <svg className="brand-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="3" width="9" height="18" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <rect x="13" y="3" width="9" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <rect x="13" y="13" width="9" height="8" rx="1.5" fill="currentColor" />
-            </svg>
+            <img
+              src="/logo.png"
+              width={32}
+              height={32}
+              alt=""
+              className="brand-mark"
+              fetchPriority="high"
+            />
             <div>
               <h1 className="brand-title">BMC PlayerProfiles Studio</h1>
-              <p className="brand-sub">CanvasMC + Bedrock Cumulus + zMenu Parity Workbench</p>
+              <p className="brand-sub">Java and Bedrock menu validator</p>
             </div>
           </div>
 
-          <div className="parity-counters" aria-label="Live cross-platform readiness">
-            <span className={`chip ${report.errorCount === 0 ? 'chip--ok' : 'chip--bad'}`}>
-              <span className="num mono">{report.errorCount}</span> errors
-            </span>
-            <span className="chip chip--cool">
-              Java ready: <span className="num mono">{report.javaReadyCount}/{report.parity.length}</span>
-            </span>
-            <span className="chip chip--accent">
-              Bedrock ready: <span className="num mono">{report.bedrockReadyCount}/{report.parity.length}</span>
-            </span>
-          </div>
-
-          <div
-            ref={toolbarRef}
-            role="toolbar"
-            aria-label="Workspace actions"
-            className="studio-toolbar"
-            {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
-          >
-            <div role="group" aria-label="Create and import" className="toolbar-group">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setNewMenuFormError('');
-                  newMenuDialogRef.current?.showModal();
-                }}
-              >
-                New menu
-              </button>
-              <button
-                type="button"
-                className="btn"
-                aria-busy={busyAction === 'import'}
-                onClick={() => importInputRef.current?.click()}
-              >
-                {busyAction === 'import' ? 'Importing...' : 'Import .yml / .zip'}
-              </button>
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".yml,.yaml,.zip"
-                multiple
-                className="visually-hidden"
-                onChange={(e) => handleImportFiles(e.target.files)}
-              />
+          <div className="studio-bar__right">
+            <div className="parity-counters" aria-label="Live cross-platform readiness">
+              <span className={`chip ${report.errorCount === 0 ? 'chip--ok' : 'chip--bad'}`}>
+                <span className="num mono">{report.errorCount}</span> err
+              </span>
+              <span className="chip chip--cool">
+                Java <span className="num mono">{report.javaReadyCount}/{report.parity.length}</span>
+              </span>
+              <span className="chip chip--accent">
+                Bedrock <span className="num mono">{report.bedrockReadyCount}/{report.parity.length}</span>
+              </span>
             </div>
 
-            <span role="separator" aria-orientation="vertical" className="toolbar-sep" />
+            <div
+              ref={toolbarRef}
+              role="toolbar"
+              aria-label="Workspace actions"
+              className="studio-toolbar"
+              {...({ focusgroup: 'toolbar wrap' } as Record<string, string>)}
+            >
+              <div role="group" aria-label="Create and import" className="toolbar-group">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setNewMenuFormError('');
+                    newMenuDialogRef.current?.showModal();
+                  }}
+                >
+                  New
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  aria-busy={busyAction === 'import'}
+                  onClick={() => importInputRef.current?.click()}
+                >
+                  {busyAction === 'import' ? 'Importing...' : 'Import'}
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".yml,.yaml,.zip"
+                  multiple
+                  className="visually-hidden"
+                  onChange={(e) => handleImportFiles(e.target.files)}
+                />
+              </div>
 
-            <div role="group" aria-label="Export and reset" className="toolbar-group">
-              <button type="button" className="btn" onClick={handleExportActiveYaml} disabled={!activeFile}>
-                Export YAML
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                aria-busy={busyAction === 'export'}
-                onClick={handleExportZip}
-              >
-                {busyAction === 'export' ? 'Packaging...' : 'Export plugin .zip'}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => resetDialogRef.current?.showModal()}
-              >
-                Reset
-              </button>
+              <span role="separator" aria-orientation="vertical" className="toolbar-sep" />
+
+              <div role="group" aria-label="Export and reset" className="toolbar-group">
+                <button type="button" className="btn" onClick={handleExportActiveYaml} disabled={!activeFile}>
+                  YAML
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  aria-busy={busyAction === 'export'}
+                  onClick={handleExportZip}
+                >
+                  {busyAction === 'export' ? 'Exporting...' : 'Export .zip'}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => resetDialogRef.current?.showModal()}
+                >
+                  Reset
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -517,10 +522,12 @@ export function App() {
                           <button
                             type="button"
                             className={`tree-item mono ${isCurrent ? 'tree-item--active' : ''}`}
+                            aria-label={f.path}
+                            title={f.path}
                             aria-current={isCurrent ? 'page' : undefined}
                             onClick={() => handleSelectFile(f.path)}
                           >
-                            <span className="tree-item__name">{f.path}</span>
+                            <span className="tree-item__name">{f.path.split('/').pop() ?? f.path}</span>
                             {fileIssues.length > 0 && (
                               <span className={`tree-count ${hasErr ? 'tree-count--bad' : 'tree-count--warn'}`}>
                                 {fileIssues.length}

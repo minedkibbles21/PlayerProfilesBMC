@@ -6,6 +6,9 @@ import com.muhammaddaffa.playerprofiles.inventory.InventoryManager;
 import com.muhammaddaffa.playerprofiles.utils.CanvasLogger;
 import com.muhammaddaffa.playerprofiles.utils.PlayerDataLoader;
 import com.muhammaddaffa.playerprofiles.utils.Utils;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -34,6 +37,17 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, @NotNull String[] args) {
+        if (args.length == 1 && args[0].equalsIgnoreCase("web")) {
+            if (!hasWebPermission(sender)) {
+                sender.sendMessage(Utils.component(ConfigValue.NO_PERMISSION
+                        .replace("{prefix}", ConfigValue.PREFIX)
+                        .replace("{permission}", "playerprofiles.web")));
+                return true;
+            }
+            sendWebEditorLink(sender);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             CanvasLogger.info("&cOnly players can execute /vprofile command");
             return true;
@@ -88,9 +102,44 @@ public class ProfileCommand implements CommandExecutor, TabCompleter {
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String label, @NotNull String[] args) {
-        if (args.length == 1 && InventoryManager.hasOthersViewPermission(sender)) {
-            return null;
+        if (args.length == 1) {
+            String prefix = args[0].toLowerCase();
+            List<String> suggestions = new ArrayList<>();
+            if (hasWebPermission(sender) && "web".startsWith(prefix)) {
+                suggestions.add("web");
+            }
+            if (InventoryManager.hasOthersViewPermission(sender)) {
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    if (online.getName().toLowerCase().startsWith(prefix)) {
+                        suggestions.add(online.getName());
+                    }
+                }
+            }
+            return suggestions;
         }
         return new ArrayList<>();
+    }
+
+    public static boolean hasWebPermission(CommandSender sender) {
+        return sender != null && (sender.hasPermission("playerprofiles.web") || sender.hasPermission("playerprofiles.admin"));
+    }
+
+    private static void sendWebEditorLink(CommandSender sender) {
+        String url = ConfigValue.WEB_EDITOR_URL == null ? "" : ConfigValue.WEB_EDITOR_URL.trim();
+        if (url.isEmpty()) {
+            sender.sendMessage(Utils.component(ConfigValue.PREFIX + " &cWeb studio URL is not configured in config.yml (webEditor.url)."));
+            return;
+        }
+        String rawMsg = (ConfigValue.WEB_EDITOR_MESSAGE != null ? ConfigValue.WEB_EDITOR_MESSAGE
+                : "{prefix} &7Open Menu Studio & Validator: &b&n{url}")
+                .replace("{prefix}", ConfigValue.PREFIX)
+                .replace("{url}", url);
+        Component component = Utils.component(rawMsg);
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            component = component
+                    .clickEvent(ClickEvent.openUrl(url))
+                    .hoverEvent(HoverEvent.showText(Utils.component("&7Click to open Menu Studio: &b" + url)));
+        }
+        sender.sendMessage(component);
     }
 }

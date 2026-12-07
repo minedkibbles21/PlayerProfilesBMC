@@ -60,6 +60,10 @@ public class ConfigValue {
     public static String REPORT_STAFF_PERMISSION;
     public static String WEBHOOK_PROFILE_LOCK;
 
+    // Web GUI Editor
+    public static String WEB_EDITOR_URL;
+    public static String WEB_EDITOR_MESSAGE;
+
     // Disabled worlds
     public static List<String> DISABLED_WORLDS;
     public static String DISABLED_WORLD_MESSAGE;
@@ -138,6 +142,10 @@ public class ConfigValue {
         REPORT_NOTIFY_STAFF = config.getBoolean("reports.notifyStaffInGame", true);
         REPORT_STAFF_PERMISSION = config.getString("reports.staffPermission", "playerprofiles.staff");
         WEBHOOK_PROFILE_LOCK = config.getString("webhooks.profileLockWebhook", "");
+
+        WEB_EDITOR_URL = config.getString("webEditor.url", "");
+        WEB_EDITOR_MESSAGE = config.getString("webEditor.message",
+                "{prefix} &7Open Menu Studio & Validator: &b&n{url}");
 
         DISABLED_WORLDS = config.getStringList("disabledWorlds.worlds");
         DISABLED_WORLD_MESSAGE = config.getString("disabledWorlds.message", "{prefix} &cYou are not allowed to open profile in this world!");

@@ -93,6 +93,12 @@ reports:
 webhooks:
   profileLockWebhook: ""
 
+# Web GUI Studio Link (/vp web)
+# Set url to your hosted BMC PlayerProfiles Studio link so permitted staff/devs can open it from chat.
+webEditor:
+  url: "https://studio.example.com"
+  message: "{prefix} &7Open Menu Studio & Validator: &b&n{url}"
+
 # This feature is to auto update the placeholder on every item
 # Configuration Explanation:
 # (autoRefresh)
