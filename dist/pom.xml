@@ -56,6 +56,7 @@
                         </goals>
                         <configuration>
                             <target>
+                                <copy file="../canvas/target/BMCPlayerProfiles-Canvas-2.1.0.jar" todir="../target" failonerror="false"/>
                                 <copy file="../bungee/target/BMCPlayerProfiles-Bungee.jar" todir="../target" failonerror="false"/>
                                 <copy file="../velocity/target/BMCPlayerProfiles-Velocity.jar" todir="../target" failonerror="false"/>
                             </target>

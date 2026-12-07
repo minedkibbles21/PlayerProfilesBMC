@@ -469,6 +469,15 @@ public class BehaviorChecks {
                 && openProfileSub.isPermitted(adminHolder)
                 && openGuiSub.isPermitted(adminHolder);
 
+        // Verify native Canvas plugin descriptor and color/MiniMessage rendering
+        YamlConfiguration canvasDescriptor = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/plugin.yml"));
+        assert canvasDescriptor.getBoolean("canvas-supported") : "canvas plugin.yml must declare canvas-supported: true";
+        assert !canvasDescriptor.contains("folia-supported") : "canvas plugin.yml should use canvas-supported instead of folia-supported";
+        assert canvasDescriptor.isConfigurationSection("permissions.playerprofiles.vp");
+        assert canvasDescriptor.isConfigurationSection("permissions.playerprofiles.reload");
+        String renderedLegacy = com.muhammaddaffa.playerprofiles.utils.Utils.color("&aHello {#55ff55}World");
+        assert renderedLegacy != null && renderedLegacy.contains("Hello") && renderedLegacy.contains("World");
+
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
     }
 

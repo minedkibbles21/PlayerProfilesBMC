@@ -27,6 +27,7 @@
         <module>worldguard6</module>
         <module>worldguard7</module>
         <module>core</module>
+        <module>canvas</module>
         <module>bungee</module>
         <module>velocity</module>
         <module>dist</module>
