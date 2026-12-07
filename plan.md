@@ -1,7 +1,25 @@
-# CanvasMC v2.2.0 Plan — Native Bedrock Forms & zMenu Soft-Dependency
+# CanvasMC v2.2.0 Plan — CanvasMC/Folia + Velocity Only, Native Bedrock Forms & zMenu Soft-Dependency
 
-Target module: `canvas/` (Java 25, CanvasMC `26.3.build.1047-stable`, output `target/BMCPlayerProfiles-Canvas-2.2.0.jar`).  
-`core/`, `bungee/`, and `velocity/` remain untouched.
+Target runtime platforms: **CanvasMC / Folia (`canvas/`, Java 25, `26.3.build.1047-stable`, output `target/BMCPlayerProfiles-Canvas-2.2.0.jar`)** and **Velocity (`velocity/`, output `target/BMCPlayerProfiles-Velocity.jar`)**.  
+Related plan: [website-plan.md](file:///c:/Users/prach/Desktop/bmc%20dev/playerProfilesBMC/PlayerProfilesBMC/website-plan.md) (Visual Web Studio for multi-menu, main GUI, custom art, & Bedrock Form editing).
+
+---
+
+## 0. Repository Cleanup — Maintain Only Folia/CanvasMC & Velocity
+Remove all non-Folia/CanvasMC and non-Velocity modules so only CanvasMC/Folia and Velocity are maintained:
+- **Remove:**
+  - `core/` (legacy Paper/Spigot/MDLib module)
+  - `bungee/` (BungeeCord proxy module)
+  - `dist/` (previously packaged `core/` into `BMCPlayerProfiles.jar`; replace with direct `maven-antrun-plugin` or output configuration copying `BMCPlayerProfiles-Canvas-2.2.0.jar` and `BMCPlayerProfiles-Velocity.jar` into `target/`)
+- **Keep (Required — DO NOT remove):**
+  - `canvas/` (CanvasMC/Folia native server plugin)
+  - `velocity/` (Velocity proxy companion plugin)
+  - `proxy-common/` (shared `ProxyProtocol`, `SecretManager`, `ProxyStorageFinder` used by `canvas/` + `velocity/`)
+  - `api/`, `worldguard-wrapper/`, `worldguard6/`, `worldguard7/` (WorldGuard region hooks used by `canvas/`)
+  - `zmenu_inventories/` (local zMenu configuration templates)
+  - `checks/` (Java behavior assertions targeting `canvas/`)
+- **Update config/log text & docs:**
+  - Update `README.md`, `ProxyBridge.java` log lines, and `canvas/src/main/resources/config.yml` comments so they refer only to **CanvasMC/Folia & Velocity** (removing BungeeCord mentions while preserving the existing proxy config keys `proxy.enabled`, `proxy.mode`, `proxy.secretFile`, etc.).
 
 ---
 
