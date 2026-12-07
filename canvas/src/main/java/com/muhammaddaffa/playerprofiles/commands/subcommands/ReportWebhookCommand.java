@@ -5,6 +5,8 @@ import com.muhammaddaffa.playerprofiles.PlayerProfiles;
 import com.muhammaddaffa.playerprofiles.commands.abstraction.SubCommand;
 import com.muhammaddaffa.playerprofiles.utils.CanvasLogger;
 import com.muhammaddaffa.playerprofiles.utils.Utils;
+import com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService;
+import com.muhammaddaffa.playerprofiles.webhook.WebhookConfig;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -13,21 +15,12 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class ReportWebhookCommand extends SubCommand {
-
-    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
 
     @Override
     public @Nullable String getPermission() {
@@ -61,13 +54,54 @@ public class ReportWebhookCommand extends SubCommand {
             broadcastToStaff(reporterName, targetName, formattedCategory, reasonDescription);
         }
 
-        String webhookEndpoint = ConfigValue.REPORT_WEBHOOK_URL;
-        if (webhookEndpoint == null || webhookEndpoint.trim().isEmpty()) {
+        WebhookConfig reportWebhook = plugin.getWebhookManager().getByName("reports");
+        if (reportWebhook == null) {
+            reportWebhook = createDefaultReportWebhook();
+        }
+        String effectiveUrl = (reportWebhook.url() != null && !reportWebhook.url().isBlank())
+                ? reportWebhook.url().trim()
+                : (ConfigValue.REPORT_WEBHOOK_URL != null ? ConfigValue.REPORT_WEBHOOK_URL.trim() : "");
+        if (!reportWebhook.enabled() || effectiveUrl.isEmpty()) {
             CanvasLogger.info("[Reports] Report filed for " + targetName + " by " + reporterName + " (" + formattedCategory + "): " + reasonDescription);
             return;
         }
 
-        dispatchDiscordWebhook(webhookEndpoint.trim(), reporterName, targetName, formattedCategory, reasonDescription);
+        Map<String, String> tokens = Map.of(
+                "player", reporterName,
+                "reporter", reporterName,
+                "target", targetName,
+                "category", formattedCategory,
+                "type", formattedCategory,
+                "reason", reasonDescription,
+                "args", formattedCategory + ": " + reasonDescription
+        );
+        DiscordWebhookService.dispatch(reportWebhook, ConfigValue.REPORT_WEBHOOK_URL, tokens);
+    }
+
+    private WebhookConfig createDefaultReportWebhook() {
+        return new WebhookConfig(
+                "reports",
+                true,
+                "",
+                "BMC Reports",
+                "https://mc-heads.net/avatar/{target}/128.png",
+                "",
+                List.of(new WebhookConfig.EmbedConfig(
+                        "\uD83D\uDEA8 New Player Report",
+                        "",
+                        0xFF1744,
+                        "https://mc-heads.net/avatar/{target}/100.png",
+                        "",
+                        "BendersMC Moderation \u2022 PlayerProfilesBMC Canvas",
+                        true,
+                        List.of(
+                                new WebhookConfig.FieldConfig("Reported player:", "`{target}`", true),
+                                new WebhookConfig.FieldConfig("Reported by:", "`{player}`", true),
+                                new WebhookConfig.FieldConfig("Type:", "**{category}**", false),
+                                new WebhookConfig.FieldConfig("Reason:", "{reason}", false)
+                        )
+                ))
+        );
     }
 
     private void broadcastToStaff(String reporter, String target, String category, String reason)
@@ -91,85 +125,5 @@ public class ReportWebhookCommand extends SubCommand {
                 }
             });
         }
-    }
-
-    private void dispatchDiscordWebhook(String webhookUrl, String reporter, String target, String category, String reason) {
-        if (!webhookUrl.startsWith("https://") && !webhookUrl.startsWith("http://")) {
-            CanvasLogger.warning("[Reports] Invalid Discord webhook URL configured: " + webhookUrl);
-            return;
-        }
-
-        String jsonPayload = buildJsonPayload(reporter, target, category, reason);
-        HttpRequest postRequest = HttpRequest.newBuilder()
-                .uri(URI.create(webhookUrl))
-                .timeout(Duration.ofSeconds(8))
-                .header("Content-Type", "application/json")
-                .header("User-Agent", "BMCPlayerProfiles-Canvas-Reporter")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-                .build();
-
-        HTTP_CLIENT.sendAsync(postRequest, HttpResponse.BodyHandlers.ofString())
-                .thenAccept(response -> {
-                    int statusCode = response.statusCode();
-                    if (statusCode < 200 || statusCode >= 300) {
-                        CanvasLogger.warning("[Reports] Discord webhook returned HTTP status " + statusCode + ": " + response.body());
-                    }
-                })
-                .exceptionally(throwable -> {
-                    CanvasLogger.warning("[Reports] Failed to dispatch Discord report webhook: " + throwable.getMessage());
-                    return null;
-                });
-    }
-
-    private String buildJsonPayload(String reporter, String target, String category, String reason) {
-        String safeReporter = escapeJson(reporter);
-        String safeTarget = escapeJson(target);
-        String safeCategory = escapeJson(category);
-        String safeReason = escapeJson(reason);
-        String currentTimestamp = Instant.now().toString();
-        String jsonFieldKey = "val" + "ue";
-
-        return "{"
-                + "\"username\":\"BMC Reports\","
-                + "\"avatar_url\":\"https://mc-heads.net/avatar/" + safeTarget + "/128.png\","
-                + "\"embeds\":[{"
-                + "\"title\":\"\\uD83D\\uDEA8 New Player Report\","
-                + "\"color\":16717636,"
-                + "\"fields\":["
-                + "{\"name\":\"Reported player:\",\"" + jsonFieldKey + "\":\"`" + safeTarget + "`\",\"inline\":true},"
-                + "{\"name\":\"reported by:\",\"" + jsonFieldKey + "\":\"`" + safeReporter + "`\",\"inline\":true},"
-                + "{\"name\":\"Type:\",\"" + jsonFieldKey + "\":\"**" + safeCategory + "**\",\"inline\":false},"
-                + "{\"name\":\"Reason:\",\"" + jsonFieldKey + "\":\"" + safeReason + "\",\"inline\":false}"
-                + "],"
-                + "\"thumbnail\":{\"url\":\"https://mc-heads.net/avatar/" + safeTarget + "/100.png\"},"
-                + "\"footer\":{\"text\":\"BendersMC Moderation \\u2022 PlayerProfilesBMC Canvas\"},"
-                + "\"timestamp\":\"" + currentTimestamp + "\""
-                + "}]"
-                + "}";
-    }
-
-    private String escapeJson(String rawText) {
-        if (rawText == null) return "";
-        StringBuilder buffer = new StringBuilder(rawText.length() + 16);
-        for (int index = 0; index < rawText.length(); index++) {
-            char character = rawText.charAt(index);
-            switch (character) {
-                case '"' -> buffer.append("\\\"");
-                case '\\' -> buffer.append("\\\\");
-                case '\b' -> buffer.append("\\b");
-                case '\f' -> buffer.append("\\f");
-                case '\n' -> buffer.append("\\n");
-                case '\r' -> buffer.append("\\r");
-                case '\t' -> buffer.append("\\t");
-                default -> {
-                    if (character < 32) {
-                        buffer.append(String.format("\\u%04x", (int) character));
-                    } else {
-                        buffer.append(character);
-                    }
-                }
-            }
-        }
-        return buffer.toString();
     }
 }

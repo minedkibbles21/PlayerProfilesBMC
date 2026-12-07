@@ -535,6 +535,8 @@ public class Utils {
             sender.sendMessage(component(successTemplate
                     .replace("{prefix}", ConfigValue.PREFIX)
                     .replace("{player}", targetPlayer.getName())));
+            com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.dispatchLockAudit(
+                    plugin, sender.getName(), targetPlayer.getName(), lockState);
             return;
         }
 
@@ -545,6 +547,8 @@ public class Utils {
             sender.sendMessage(component(successTemplate
                     .replace("{prefix}", ConfigValue.PREFIX)
                     .replace("{player}", resolvedName)));
+            com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.dispatchLockAudit(
+                    plugin, sender.getName(), resolvedName, lockState);
             return;
         }
 

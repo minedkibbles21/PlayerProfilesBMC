@@ -2,6 +2,7 @@ package com.muhammaddaffa.playerprofiles.inventory;
 
 import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
+import com.muhammaddaffa.playerprofiles.hooks.floodgate.FloodgateHook;
 import com.muhammaddaffa.playerprofiles.inventory.items.ItemsLoader;
 import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.manager.combat.CombatManager;
@@ -138,11 +139,38 @@ public class InventoryManager {
             return true;
         }
         if (!forced && !canView(player, target)) return false;
-        if (customGUI == null && ConfigValue.ZMENU_ENABLED && ConfigValue.ZMENU_PROFILE_MENU != null && !ConfigValue.ZMENU_PROFILE_MENU.isEmpty()) {
-            String menu = Utils.tryParsePAPI(ConfigValue.ZMENU_PROFILE_MENU, player, target).trim();
-            String fullCommand = ClickManager.ensureZMenuPlayerScope("zmenu open " + menu, player.getName());
-            Utils.runOnGlobalThread(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), fullCommand));
-            return true;
+        if (customGUI == null)
+        {
+            boolean isBedrockViewer = FloodgateHook.isBedrockPlayer(player.getUniqueId());
+            ZMenuRoute route = resolveMainMenuRoute(
+                    isBedrockViewer,
+                    DependencyManager.ZMENU,
+                    ConfigValue.ZMENU_ENABLED,
+                    ConfigValue.ZMENU_JAVA_ENABLED,
+                    ConfigValue.ZMENU_BEDROCK_ENABLED,
+                    ConfigValue.ZMENU_FALLBACK_ON_DENY
+            );
+            if (route == ZMenuRoute.DENY)
+            {
+                tell(player, ConfigValue.ZMENU_DENY_MESSAGE);
+                return false;
+            }
+            if (route == ZMenuRoute.DELEGATE_JAVA || route == ZMenuRoute.DELEGATE_BEDROCK)
+            {
+                String rawMenu = route == ZMenuRoute.DELEGATE_BEDROCK
+                        ? ConfigValue.ZMENU_BEDROCK_PROFILE_MENU
+                        : ConfigValue.ZMENU_JAVA_PROFILE_MENU;
+                String rawTemplate = route == ZMenuRoute.DELEGATE_BEDROCK
+                        ? ConfigValue.ZMENU_BEDROCK_COMMAND
+                        : ConfigValue.ZMENU_JAVA_COMMAND;
+                if (rawMenu != null && !rawMenu.isEmpty() && rawTemplate != null && !rawTemplate.isEmpty())
+                {
+                    String resolvedMenu = Utils.tryParsePAPI(rawMenu, player, target).trim();
+                    String formattedCommand = formatZMenuCommand(rawTemplate, resolvedMenu, player, target);
+                    Utils.runOnGlobalThread(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), formattedCommand));
+                    return true;
+                }
+            }
         }
         FileConfiguration config = customGUI == null ? PlayerProfiles.GUI_DEFAULT.getConfig() : customGUI.config();
         try {
@@ -250,6 +278,46 @@ public class InventoryManager {
             }
         }
         return true;
+    }
+
+    public enum ZMenuRoute {
+        DELEGATE_JAVA,
+        DELEGATE_BEDROCK,
+        FALLBACK_NATIVE,
+        DENY
+    }
+
+    public static ZMenuRoute resolveMainMenuRoute(
+            boolean isBedrockViewer,
+            boolean zMenuPluginEnabled,
+            boolean masterEnabled,
+            boolean javaEnabled,
+            boolean bedrockEnabled,
+            boolean fallbackOnDeny
+    )
+    {
+        boolean platformEnabled = isBedrockViewer ? bedrockEnabled : javaEnabled;
+        if (masterEnabled && platformEnabled)
+        {
+            if (zMenuPluginEnabled)
+            {
+                return isBedrockViewer ? ZMenuRoute.DELEGATE_BEDROCK : ZMenuRoute.DELEGATE_JAVA;
+            }
+            return fallbackOnDeny ? ZMenuRoute.FALLBACK_NATIVE : ZMenuRoute.DENY;
+        }
+        return ZMenuRoute.FALLBACK_NATIVE;
+    }
+
+    public static String formatZMenuCommand(String template, String resolvedMenu, Player viewer, ProfileTarget target) {
+        String commandText = Utils.tryParsePAPI(template, viewer, target)
+                .replace("{menu}", resolvedMenu)
+                .replace("{player}", viewer.getName())
+                .replace("{target}", target.getName())
+                .trim();
+        if (commandText.startsWith("/")) {
+            commandText = commandText.substring(1).trim();
+        }
+        return ClickManager.ensureZMenuPlayerScope(commandText, viewer.getName());
     }
 
     public static boolean hasOwnViewPermission(Permissible permissible) {

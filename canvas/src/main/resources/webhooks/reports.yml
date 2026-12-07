@@ -1,0 +1,29 @@
+# Dedicated webhook preset for player reports (/bmcplayerprofile reportwebhook and Bedrock Report Form)
+# Leave url empty ("") to fall back to reports.webhookUrl in config.yml.
+enabled: true
+url: ""
+username: "BMC Reports"
+avatarUrl: "https://mc-heads.net/avatar/{target}/128.png"
+content: ""
+
+embeds:
+  - title: "🚨 New Player Report"
+    description: ""
+    color: "#FF1744"
+    thumbnailUrl: "https://mc-heads.net/avatar/{target}/100.png"
+    imageUrl: ""
+    footer: "BendersMC Moderation • PlayerProfilesBMC Canvas"
+    timestamp: true
+    fields:
+      - name: "Reported player:"
+        value: "`{target}`"
+        inline: true
+      - name: "Reported by:"
+        value: "`{player}`"
+        inline: true
+      - name: "Type:"
+        value: "**{category}**"
+        inline: false
+      - name: "Reason:"
+        value: "{reason}"
+        inline: false

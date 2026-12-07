@@ -10,6 +10,7 @@ A browser-based visual development studio tailored specifically for **BMCPlayerP
 - **Project Explorer Sidebar:** Manage an entire `plugins/BMCPlayerProfiles/` folder in one workspace:
   - **Main Menu:** `gui.yml` (Java Chest GUI) + paired `gui_bedrock.yml` (Bedrock Form)
   - **Submenus:** `custom-gui/*.yml` (e.g. `punish-gui.yml`) + paired `bedrock_menus/*.yml` (`bedrock_menu:` auto-linked)
+  - **Webhooks:** `webhooks/*.yml` (`reports.yml`, `punishments.yml`, and custom webhook files)
   - **Config & Creators:** `gui-creator.yml`, `config.yml` (`zmenu.java` / `zmenu.bedrock` routing + `bedrockForms` settings)
 - **Visual Node / Navigation Map:** Click a button's `[OPENGUIMENU]` / `[BEDROCKMENU]` / `[ZMENU]` action to see or jump directly to the target menu in a split graph view, catching broken links or missing files before uploading to the server.
 - **Zero-Login Local Storage + Optional Sync:**
@@ -28,7 +29,7 @@ A browser-based visual development studio tailored specifically for **BMCPlayerP
   - `type`: `DUMMY`, `HELMET`, `CHESTPLATE`, `LEGGINGS`, `BOOTS`, `MAIN_HAND`, `OFF_HAND`, `SLOT;<n>`, `HEAD;<who>`
   - `material`: Searchable 1.21+ / 26.3 Minecraft item picker (plus custom `itemModel` / `customModelData` preview support via uploaded resource pack `.zip`!)
   - Flags & Sorting: `amount`, `glowing` (enchant glint animation), `hideAttributes`, `priority`
-  - **Action Builder (`leftClickCommands` & `rightClickCommands`):** Visual blocks instead of raw string typing for `[CONSOLE]`, `[PLAYER]`, `[MESSAGE]`, `[MESSAGEPLAYER]`, `[MESSAGETARGET]`, `[OPENGUIMENU]`, `[ZMENU]`/`[ZM]`, `[BEDROCKMENU]`, `[BEDROCKFORM]`, `[SOUND]`, `[CLOSE]`, plus `[JAVA]`/`[BEDROCK]` & `success`/`deny` branches.
+  - **Action Builder (`leftClickCommands` & `rightClickCommands`):** Visual blocks instead of raw string typing for `[CONSOLE]`, `[PLAYER]`, `[MESSAGE]`, `[MESSAGEPLAYER]`, `[MESSAGETARGET]`, `[OPENGUIMENU]`, `[ZMENU]`/`[ZM]`, `[BEDROCKMENU]`, `[BEDROCKFORM]`, `[WEBHOOK]`, `[SOUND]`, `[CLOSE]`, plus `[JAVA]`/`[BEDROCK]` & `success`/`deny` branches.
 - **Live Placeholder & Text Sandbox:**
   - Mock values panel (`{player}`, `{target}`, `%essentials_nickname%`, `%luckperms_prefix%`, `%levelrewards_level%`, `{target_health}`, `{target_status}`) so Minecraft hover tooltips render **live** over every slot in the grid using Minecraft pixel font!
 
@@ -59,24 +60,35 @@ A browser-based visual development studio tailored specifically for **BMCPlayerP
 ---
 
 ## 3. Built-In Creator Toolbox Utilities *(ref: `minecraft-inventory-builder.com` Tools)*
+- **Discord Webhook & Embed Visual Builder (`webhooks/*.yml`):** Create/edit standalone `webhooks/*.yml` files with a live Discord message embed preview card (multiple embeds, color bar, username/avatar, role ping `content`, fields, thumbnail, image, footer, timestamp, `{player}`/`{target}`/`{input_*}` pills) and link them cleanly via `[WEBHOOK] <name>` in menus/forms.
 - **MiniMessage + Hex + Legacy Converter:** Live preview converting between `<#RRGGBB>`, `&#RRGGBB`, `{#RRGGBB}`, `&x`, and Bedrock `§` codes simultaneously.
 - **Placeholder & Sound Browser:** Filterable cheat-sheet of all built-in `{player_*}` / `{target_*}` placeholders, `%bmcplayerprofiles_*%` PAPI placeholders, and 26.3 Registry sound IDs (with clickable audio preview).
 - **Live YAML Inspector & Validator:** Real-time split code view with schema validation matching `ItemsLoader.validateMenu(...)` (catches out-of-bounds slots, invalid sizes, missing `bedrock_menu` targets, invalid `NamespacedKey` models, etc.) before saving.
 
 ---
 
-## 4. Recommended Tech Stack & Hosting
-- **Frontend SPA:** Vite + **React** + **TypeScript** + **Tailwind CSS** (lightweight static build — can be hosted free on Cloudflare Pages, Netlify, GitHub Pages, or self-hosted alongside your BendersMC docs/panel).
-- **Canvas & State:**
-  - HTML5 `<canvas>` for Pixel Painter + GUI Texture Aligner + Minecraft font rendering.
-  - `js-yaml` for lossless YAML parsing/serialization matching `gui.yml` / `custom-gui/*.yml` / `bedrock_menus/*.yml`.
-  - `jszip` for importing/exporting full `plugins/BMCPlayerProfiles/` workspace zips and custom resource-pack `.zip` item model textures.
-- **Optional Plugin Sync Addon (Phase 2):** Authenticated REST/WebSocket bridge in `canvas/` (disabled by default, bound to localhost/token) so clicking **Push to Dev Server** hot-reloads `gui.yml`, `custom-gui/`, and `bedrock_menus/` directly into CanvasMC.
+## 4. Visual Design System — Built with Hallmark (`v2.0.0`)
+The studio UI and landing screen will be designed and verified using the **Hallmark** skill (`SKILL.md` + `references/flow.md § App screens`) so the interface looks crafted rather than generic:
+- **Hallmark Workflow:** Pre-flight check -> single tone/audience prompt -> theme deal via `theme.mjs deal` (e.g., `modern-minimal` or custom workbench direction) -> Picks block -> `tokens.css` + `:root` design tokens -> automated `node <skill-dir>/scripts/sloplint.mjs <output> --render` sweep until zero `FAIL` / resolved `REFLEX` gates.
+- **Hallmark Floor Compliance:**
+  - All colors and typography tokens live strictly inside `tokens.css` `:root` variables (no inline hex/font literals in components; Hallmark stamp at top of CSS).
+  - Real SVG/custom icons (never emoji icons), sentence-case untracked UI labels (no eyebrows or tracked small-caps), no purple-to-blue gradients, no nested card-in-card clutter, `overflow-x: clip` on `html`/`body`, `:focus-visible` outlines, and `prefers-reduced-motion: reduce` support.
+  - Zero `transition: all` or layout-animating `width`/`height`/`top`/`left` transitions.
 
 ---
 
-## 5. Phased Implementation Roadmap
-1. **Phase 1 — Multi-Menu Core + Chest Grid + YAML Import/Export + Live Text/Tooltip Preview** (immediately usable to design `gui.yml` and all `custom-gui/*.yml` files visually).
-2. **Phase 2 — Bedrock Cumulus Form Studio + 1-Click Auto-Converter + `gui_bedrock.yml` / `bedrock_menus/` Export** (ships side-by-side with `canvas` `2.2.0`).
-3. **Phase 3 — Custom GUI Art Visualizer (`height`/`ascent`/`title-shift`) + Pixel Painter + Resource-Pack Texture Loader** (full custom-item & custom-GUI art workflow).
-4. **Phase 4 — Escape/Overlay Aligner + Optional Live Server Sync**.
+## 5. Recommended Tech Stack & Hosting
+- **Frontend SPA:** Vite + **React** + **TypeScript** + tokenized CSS (`tokens.css` via Hallmark; lightweight static build deployable to Cloudflare Pages, Netlify, GitHub Pages, or self-hosted).
+- **Canvas & State:**
+  - HTML5 `<canvas>` for Pixel Painter + GUI Texture Aligner + Minecraft font rendering.
+  - `js-yaml` for lossless YAML parsing/serialization matching `gui.yml` / `custom-gui/*.yml` / `bedrock_menus/*.yml` / `webhooks/*.yml`.
+  - `jszip` for importing/exporting full `plugins/BMCPlayerProfiles/` workspace zips and custom resource-pack `.zip` item model textures.
+- **Optional Plugin Sync Addon (Phase 4):** Authenticated REST/WebSocket bridge in `canvas/` (disabled by default, bound to localhost/token) so clicking **Push to Dev Server** hot-reloads `gui.yml`, `custom-gui/`, `bedrock_menus/`, and `webhooks/` directly into CanvasMC.
+
+---
+
+## 6. Phased Implementation Roadmap
+1. **Phase 1 (`5A`) — Hallmark App Shell + Multi-Menu Core + Chest Grid + YAML Import/Export + Live Text/Tooltip Preview** (immediately usable to design `gui.yml` and all `custom-gui/*.yml` files visually, verified with `sloplint --render`).
+2. **Phase 2 (`5B`) — Bedrock Cumulus Form Studio + 1-Click Auto-Converter + Hybrid Equipment Preview + `gui_bedrock.yml` / `bedrock_menus/` Export**.
+3. **Phase 3 (`5C`) — Discord Webhook & Embed Visual Builder (`webhooks/*.yml`) + MiniMessage/PAPI/Sound Toolbox**.
+4. **Phase 4 (`5D`) — Custom GUI Art Visualizer (`height`/`ascent`/`title-shift`) + Pixel Painter + Escape/Overlay Aligner + Optional Live Server Sync**.

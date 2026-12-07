@@ -1,15 +1,21 @@
 package com.muhammaddaffa.playerprofiles.utils;
 
+import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
+import com.muhammaddaffa.playerprofiles.hooks.floodgate.FloodgateHook;
 import com.muhammaddaffa.playerprofiles.inventory.ProfileTarget;
 import com.muhammaddaffa.playerprofiles.inventory.items.GUIItem;
+import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.manager.customgui.CustomGUI;
 import com.muhammaddaffa.playerprofiles.manager.customgui.CustomGUIManager;
+import com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService;
+import com.muhammaddaffa.playerprofiles.webhook.WebhookConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,7 +25,7 @@ import java.util.regex.Pattern;
 
 public class ClickManager {
 
-    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[CLOSE\\])");
+    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[WEBHOOK\\] |\\[CLOSE\\])");
     private static final Pattern COLOR_STRIP_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]|§[0-9a-fk-or]|<#[0-9a-fA-F]{6}>|\\{#[0-9a-fA-F]{6}\\}");
 
     public static void handleInventoryClick(GUIItem targetItem, Player player, ProfileTarget target, InventoryClickEvent event, boolean forced) {
@@ -40,7 +46,16 @@ public class ClickManager {
     }
 
     private static void handleTask(String command, Player player, ProfileTarget target, boolean forced) {
-        String[] segments = TAG_SPLIT_PATTERN.split(command);
+        if (command == null || command.isBlank()) {
+            return;
+        }
+        boolean isBedrockViewer = FloodgateHook.isBedrockPlayer(player.getUniqueId());
+        String routedCommand = resolvePlatformCommand(command, isBedrockViewer);
+        if (routedCommand == null) {
+            return;
+        }
+
+        String[] segments = TAG_SPLIT_PATTERN.split(routedCommand);
         String actionTag = segments[0];
         List<String> argumentTokens = new ArrayList<>(Arrays.asList(segments).subList(1, segments.length));
         String rawTask = segments.length > 1 ? String.join(" ", argumentTokens) : "";
@@ -53,6 +68,11 @@ public class ClickManager {
             String plainCommand = stripColors(parsedTask).trim();
             String normalizedCommand = ensureZMenuPlayerScope(plainCommand, player.getName());
             String finalConsoleCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
+            if (isZMenuCommand(finalConsoleCommand) && !DependencyManager.ZMENU)
+            {
+                handleMissingZMenuFallback(player, target, forced, extractZMenuTargetName(finalConsoleCommand));
+                return;
+            }
             Utils.runOnGlobalThread(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalConsoleCommand));
             return;
         }
@@ -148,7 +168,18 @@ public class ClickManager {
                     : "zmenu open " + plainTask;
             String normalizedCommand = ensureZMenuPlayerScope(commandLine, player.getName());
             String finalCommand = normalizedCommand.startsWith("/") ? normalizedCommand.substring(1) : normalizedCommand;
+            if (!DependencyManager.ZMENU)
+            {
+                handleMissingZMenuFallback(player, target, forced, extractZMenuTargetName(finalCommand));
+                return;
+            }
             Utils.runOnGlobalThreadLater(1L, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCommand));
+            return;
+        }
+
+        if (actionTag.equalsIgnoreCase("[WEBHOOK] "))
+        {
+            dispatchWebhookAction(stripColors(parsedTask).trim(), player, target);
             return;
         }
 
@@ -206,6 +237,133 @@ public class ClickManager {
             return prefixSymbol + commandTokens[0] + " open " + inventoryTitle + " " + resolvedPlayer + " " + forceBoolean + remainingArgs;
         }
         return commandLine;
+    }
+
+    @Nullable
+    public static String resolvePlatformCommand(String command, boolean isBedrockViewer)
+    {
+        if (command == null || command.isBlank())
+        {
+            return null;
+        }
+        String trimmed = command.trim();
+        if (trimmed.regionMatches(true, 0, "[JAVA] ", 0, 7))
+        {
+            return isBedrockViewer ? null : trimmed.substring(7).trim();
+        }
+        if (trimmed.regionMatches(true, 0, "[BEDROCK] ", 0, 10))
+        {
+            return isBedrockViewer ? trimmed.substring(10).trim() : null;
+        }
+        return command;
+    }
+
+    public static boolean isZMenuCommand(String commandLine)
+    {
+        if (commandLine == null || commandLine.isBlank())
+        {
+            return false;
+        }
+        String body = commandLine.trim();
+        if (body.startsWith("/"))
+        {
+            body = body.substring(1).trim();
+        }
+        String[] tokens = body.split("\\s+");
+        return tokens.length >= 1 && (tokens[0].equalsIgnoreCase("zmenu") || tokens[0].equalsIgnoreCase("zm"));
+    }
+
+    @Nullable
+    private static String extractZMenuTargetName(String commandLine)
+    {
+        String body = commandLine == null ? "" : commandLine.trim();
+        if (body.startsWith("/"))
+        {
+            body = body.substring(1).trim();
+        }
+        String[] tokens = body.split("\\s+");
+        if (tokens.length >= 3 && tokens[1].equalsIgnoreCase("open"))
+        {
+            return tokens[2];
+        }
+        return null;
+    }
+
+    public static String[] parseWebhookAction(String rawArguments)
+    {
+        if (rawArguments == null || rawArguments.isBlank())
+        {
+            return new String[]{"", ""};
+        }
+        String trimmed = rawArguments.trim();
+        int spaceIndex = trimmed.indexOf(' ');
+        if (spaceIndex < 0)
+        {
+            return new String[]{trimmed, ""};
+        }
+        return new String[]{trimmed.substring(0, spaceIndex).trim(), trimmed.substring(spaceIndex + 1).trim()};
+    }
+
+    private static void dispatchWebhookAction(String rawArguments, Player player, ProfileTarget target)
+    {
+        PlayerProfiles plugin = PlayerProfiles.getInstance();
+        if (plugin == null)
+        {
+            return;
+        }
+        String[] parsed = parseWebhookAction(rawArguments);
+        String presetName = parsed[0];
+        String actionArgs = parsed[1];
+        if (presetName.isEmpty())
+        {
+            return;
+        }
+        WebhookConfig webhook = plugin.getWebhookManager().getByName(presetName);
+        if (webhook == null)
+        {
+            CanvasLogger.warning("[Webhooks] Unknown webhook preset '" + presetName + "' triggered by " + player.getName());
+            return;
+        }
+        java.util.Map<String, String> tokens = new java.util.HashMap<>();
+        tokens.put("player", player.getName());
+        tokens.put("target", target.getName());
+        tokens.put("player_uuid", player.getUniqueId().toString());
+        tokens.put("target_uuid", target.getUniqueId().toString());
+        tokens.put("target_world", target.getWorldName());
+        tokens.put("target_health", String.valueOf(target.getHealth()));
+        tokens.put("target_level", String.valueOf(target.getLevel()));
+        tokens.put("target_status", target.isProfileLocked() ? "Locked" : "Unlocked");
+        tokens.put("args", actionArgs);
+        tokens.put("reason", actionArgs);
+        String fallbackUrl = "reports".equalsIgnoreCase(webhook.name()) ? ConfigValue.REPORT_WEBHOOK_URL : null;
+        DiscordWebhookService.dispatch(webhook, fallbackUrl, tokens);
+    }
+
+    private static void handleMissingZMenuFallback(Player player, ProfileTarget target, boolean forced, @Nullable String menuName)
+    {
+        PlayerProfiles plugin = PlayerProfiles.getInstance();
+        if (ConfigValue.ZMENU_FALLBACK_ON_DENY && plugin != null && menuName != null && !menuName.isBlank())
+        {
+            CustomGUIManager guiManager = plugin.getCustomGUIManager();
+            CustomGUI fallbackGui = guiManager.getByName(menuName.endsWith(".yml") ? menuName : menuName + ".yml");
+            if (fallbackGui == null)
+            {
+                fallbackGui = guiManager.getByName(menuName);
+            }
+            if (fallbackGui != null)
+            {
+                if (target.isOnline() && target.getPlayer() != null)
+                {
+                    plugin.getInventoryManager().openOnlineInventory(fallbackGui, player, target.getPlayer(), forced);
+                }
+                else
+                {
+                    plugin.getInventoryManager().openInventory(fallbackGui, player, target, forced);
+                }
+                return;
+            }
+        }
+        Utils.sendOnOwnerThread(player, ConfigValue.ZMENU_DENY_MESSAGE.replace("{prefix}", ConfigValue.PREFIX));
     }
 
     private static String stripColors(String input) {

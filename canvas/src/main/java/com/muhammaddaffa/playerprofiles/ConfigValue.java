@@ -29,11 +29,19 @@ public class ConfigValue {
     public static String DISABLE_IN_COMBAT_MESSAGE;
     public static String DISABLE_IN_COMBAT_TARGET_MESSAGE;
 
-    // zMenu
+    // zMenu (Soft-dependency with Java / Bedrock separation)
     public static boolean ZMENU_ENABLED;
+    public static boolean ZMENU_FALLBACK_ON_DENY;
+    public static String ZMENU_DENY_MESSAGE;
+    public static boolean ZMENU_JAVA_ENABLED;
+    public static String ZMENU_JAVA_PROFILE_MENU;
+    public static String ZMENU_JAVA_COMMAND;
+    public static boolean ZMENU_BEDROCK_ENABLED;
+    public static String ZMENU_BEDROCK_PROFILE_MENU;
+    public static String ZMENU_BEDROCK_COMMAND;
     public static String ZMENU_PROFILE_MENU;
 
-    // Proxy (BungeeCord & Velocity)
+    // Proxy (Velocity)
     public static boolean PROXY_ENABLED;
     public static String PROXY_MODE;
     public static String PROXY_PLAYERDATA_PATH;
@@ -45,6 +53,7 @@ public class ConfigValue {
     public static String REPORT_WEBHOOK_URL;
     public static boolean REPORT_NOTIFY_STAFF;
     public static String REPORT_STAFF_PERMISSION;
+    public static String WEBHOOK_PROFILE_LOCK;
 
     // Disabled worlds
     public static List<String> DISABLED_WORLDS;
@@ -99,7 +108,15 @@ public class ConfigValue {
         DISABLE_IN_COMBAT_TARGET_MESSAGE = config.getString("options.disableInCombat.targetMessage", "{prefix} &cYou cannot view {player}'s profile while they are in combat!");
 
         ZMENU_ENABLED = config.getBoolean("zmenu.enabled", false);
-        ZMENU_PROFILE_MENU = config.getString("zmenu.profileMenu", "profile");
+        ZMENU_FALLBACK_ON_DENY = config.getBoolean("zmenu.fallbackOnDeny", true);
+        ZMENU_DENY_MESSAGE = config.getString("zmenu.denyMessage", "{prefix} &cRequested menu is currently unavailable.");
+        ZMENU_JAVA_ENABLED = config.getBoolean("zmenu.java.enabled", true);
+        ZMENU_JAVA_PROFILE_MENU = config.getString("zmenu.java.profileMenu", config.getString("zmenu.profileMenu", "profile"));
+        ZMENU_JAVA_COMMAND = config.getString("zmenu.java.command", "zmenu open {menu} {player} false target:{target}");
+        ZMENU_BEDROCK_ENABLED = config.getBoolean("zmenu.bedrock.enabled", false);
+        ZMENU_BEDROCK_PROFILE_MENU = config.getString("zmenu.bedrock.profileMenu", "profile_bedrock");
+        ZMENU_BEDROCK_COMMAND = config.getString("zmenu.bedrock.command", "zmenu open {menu} {player} false target:{target}");
+        ZMENU_PROFILE_MENU = ZMENU_JAVA_PROFILE_MENU;
 
         PROXY_ENABLED = config.getBoolean("proxy.enabled", false);
         PROXY_MODE = config.getString("proxy.mode", "AUTO");
@@ -111,6 +128,7 @@ public class ConfigValue {
         REPORT_WEBHOOK_URL = config.getString("reports.webhookUrl", "");
         REPORT_NOTIFY_STAFF = config.getBoolean("reports.notifyStaffInGame", true);
         REPORT_STAFF_PERMISSION = config.getString("reports.staffPermission", "playerprofiles.staff");
+        WEBHOOK_PROFILE_LOCK = config.getString("webhooks.profileLockWebhook", "");
 
         DISABLED_WORLDS = config.getStringList("disabledWorlds.worlds");
         DISABLED_WORLD_MESSAGE = config.getString("disabledWorlds.message", "{prefix} &cYou are not allowed to open profile in this world!");

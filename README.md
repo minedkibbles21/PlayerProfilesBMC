@@ -174,9 +174,9 @@ items:
 
 ---
 
-## BungeeCord & Velocity Proxy Integration
+## Velocity Proxy Integration
 
-BMCPlayerProfiles scales across entire proxy networks (BungeeCord, Waterfall, and Velocity). Backend servers can query the proxy for a player's `player.dat` rather than relying only on local server data. This allows players on Hub or Lobby servers to inspect profiles and gear for players whose data resides on the proxy or other subservers.
+BMCPlayerProfiles scales across **Velocity** proxy networks. Backend CanvasMC/Folia servers can query Velocity for a player's `player.dat` rather than relying only on local server data. This allows players on Hub or Lobby servers to inspect profiles and gear for players whose data resides on the proxy or other subservers.
 
 ### 1. `secret.pem` Authentication & Linkage
 - When `proxy.enabled: true` in `config.yml`, BMCPlayerProfiles automatically generates a cryptographically secure 256-bit secret formatted in standard PEM:
@@ -185,8 +185,7 @@ BMCPlayerProfiles scales across entire proxy networks (BungeeCord, Waterfall, an
   <Base64-encoded-secret>
   -----END BMC PROXY SECRET KEY-----
   ```
-- Copy `secret.pem` from the backend server's `plugins/BMCPlayerProfiles/` folder to your BungeeCord or Velocity proxy plugin directory:
-  - **BungeeCord**: `plugins/BMCPlayerProfiles/secret.pem`
+- Copy `secret.pem` from the backend server's `plugins/BMCPlayerProfiles/` folder to your Velocity proxy plugin directory:
   - **Velocity**: `plugins/bmcplayerprofiles/secret.pem`
 - All queries transmitted over the plugin messaging channel `bmc:profiles` are authenticated using HMAC-SHA256 signatures verified by `secret.pem`.
 
@@ -207,10 +206,9 @@ proxy:
   fallbackToLocalServer: true
 ```
 
-### 3. Proxy Plugins
-Building the project automatically produces proxy companions in `target/`:
-- `target/BMCPlayerProfiles.jar` (Paper / Spigot backend server)
-- `target/BMCPlayerProfiles-Bungee.jar` (BungeeCord / Waterfall proxy)
+### 3. Build Outputs
+Building the project produces:
+- `target/BMCPlayerProfiles-Canvas-2.2.0.jar` (CanvasMC / Folia backend server)
 - `target/BMCPlayerProfiles-Velocity.jar` (Velocity proxy)
 
 ---
@@ -223,14 +221,9 @@ Requires **JDK 25** and **Maven 3.9+**:
 mvn clean package
 ```
 
-The compiled plugin JAR will be located at:
+The compiled CanvasMC plugin JAR will be located at:
 ```
-target/BMCPlayerProfiles.jar
-```
-
-To compile explicitly with the Paper 26.3 profile:
-```sh
-mvn -Ppaper-26.3 clean package
+target/BMCPlayerProfiles-Canvas-2.2.0.jar
 ```
 
 Run test checks:

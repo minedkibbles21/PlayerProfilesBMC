@@ -42,7 +42,7 @@ public class ProxyBridge {
         try {
             secretManager.ensureSecretLoaded();
             CanvasLogger.info("&6[BMCPlayerProfiles] &a[Proxy] Loaded secret key from &e" + secretManager.getSecretFile().getName());
-            CanvasLogger.info("&6[BMCPlayerProfiles] &e[Proxy] Copy secret.pem to your BungeeCord or Velocity proxy to link them.");
+            CanvasLogger.info("&6[BMCPlayerProfiles] &e[Proxy] Copy secret.pem to your Velocity proxy to link them.");
         } catch (IOException loadException) {
             CanvasLogger.info("&c[BMCPlayerProfiles] [Proxy] Failed to load/generate secret.pem: " + loadException.getMessage());
         }

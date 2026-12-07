@@ -15,6 +15,8 @@ public class DependencyManager {
     private static DeluxeCombatAPI deluxeAPI;
 
     public static boolean WORLD_GUARD;
+    public static boolean ZMENU;
+    public static boolean FLOODGATE;
 
     public static void checkDependency() {
         PluginManager pm = Bukkit.getPluginManager();
@@ -23,6 +25,8 @@ public class DependencyManager {
         COMBAT_LOG_X = pm.isPluginEnabled("CombatLogX");
         DELUXE_COMBAT = pm.isPluginEnabled("DeluxeCombat");
         WORLD_GUARD = pm.isPluginEnabled("WorldGuard");
+        ZMENU = pm.isPluginEnabled("zMenu");
+        FLOODGATE = pm.isPluginEnabled("floodgate");
 
         deluxeAPI = DELUXE_COMBAT ? new DeluxeCombatAPI() : null;
         int worldGuardVersion = 0;

@@ -1,0 +1,27 @@
+# Example staff audit webhook preset. Set enabled: true and paste your webhook URL to activate.
+# Can be triggered from any GUI/Form button via: [WEBHOOK] punishments <action details>
+# Or automatically on /lockprofile, /unlockprofile, /toggleprofile via config.yml -> webhooks.profileLockWebhook
+enabled: false
+url: ""
+username: "BMC Staff Logs"
+avatarUrl: "https://mc-heads.net/avatar/{target}/128.png"
+content: ""
+
+embeds:
+  - title: "🔨 Profile Moderation Action"
+    description: ""
+    color: "#FF9800"
+    thumbnailUrl: "https://mc-heads.net/avatar/{target}/100.png"
+    imageUrl: ""
+    footer: "BendersMC Staff Audit • CanvasMC"
+    timestamp: true
+    fields:
+      - name: "Staff / Actor"
+        value: "`{player}`"
+        inline: true
+      - name: "Target"
+        value: "`{target}`"
+        inline: true
+      - name: "Details"
+        value: "{args}"
+        inline: false

@@ -18,6 +18,7 @@ import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.proxy.ProxyBridge;
 import com.muhammaddaffa.playerprofiles.utils.CanvasLogger;
 import com.muhammaddaffa.playerprofiles.utils.PluginConfig;
+import com.muhammaddaffa.playerprofiles.webhook.WebhookManager;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -33,6 +34,7 @@ public class PlayerProfiles extends JavaPlugin {
     private final PlayerInteract playerInteract = new PlayerInteract(this);
     private final CustomGuiCreator customGuiCreator = new CustomGuiCreator(this);
     private final CombatManager combatManager = new CombatManager();
+    private final WebhookManager webhookManager = new WebhookManager(this);
 
     @Override
     public void onEnable() {
@@ -48,6 +50,7 @@ public class PlayerProfiles extends JavaPlugin {
         ConfigValue.initialize();
         inventoryManager.initialize();
         customGUIManager.loadCustomGUI();
+        webhookManager.loadWebhooks();
         profileManager.loadProfileData();
         Bukkit.getPluginManager().registerEvents(new CanvasMenu.MenuListener(), this);
         Bukkit.getPluginManager().registerEvents(playerInteract, this);
@@ -90,6 +93,7 @@ public class PlayerProfiles extends JavaPlugin {
         inventoryManager.reInitialize();
         customGuiCreator.createCustomGui();
         customGUIManager.reloadCustomGUI();
+        webhookManager.reloadWebhooks();
     }
 
     private void registerCommands() {
@@ -115,5 +119,9 @@ public class PlayerProfiles extends JavaPlugin {
 
     public ProfileManager getProfileManager() {
         return profileManager;
+    }
+
+    public WebhookManager getWebhookManager() {
+        return webhookManager;
     }
 }

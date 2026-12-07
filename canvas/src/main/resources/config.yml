@@ -25,15 +25,25 @@ options:
     targetMessage: "{prefix} &cYou cannot view {player}'s profile while they are in combat! ({time}s remaining)"
   shiftClick: true
 
-# Delegate opening player profiles to a zMenu inventory
-# When enabled, /vprofile and shift-right-click will open the configured zMenu inventory directly
-# while preserving all permission, lock, distance, combat, and region checks.
+# Delegate opening player profiles to a zMenu inventory (optional soft-dependency)
+# When zMenu is installed and enabled for a platform, /vprofile and shift-right-click
+# dispatch the configured command while preserving all permission, lock, distance, combat, and region checks.
+# If zMenu is missing or disabled for that platform, it falls back to native menus (or denyMessage if fallbackOnDeny is false).
 zmenu:
   enabled: false
-  profileMenu: "profile"
+  fallbackOnDeny: true
+  denyMessage: "{prefix} &cRequested menu is currently unavailable."
+  java:
+    enabled: true
+    profileMenu: "profile"
+    command: "zmenu open {menu} {player} false target:{target}"
+  bedrock:
+    enabled: false
+    profileMenu: "profile_bedrock"
+    command: "zmenu open {menu} {player} false target:{target}"
 
-# Proxy Integration (BungeeCord & Velocity)
-# When enabled, BMCPlayerProfiles links to your BungeeCord or Velocity proxy
+# Proxy Integration (Velocity)
+# When enabled, BMCPlayerProfiles links to your Velocity proxy
 # and reads the proxy's player.dat instead of the local server's player.dat.
 # Linking uses a secret.pem file generated automatically in plugins/BMCPlayerProfiles/.
 proxy:
@@ -41,7 +51,7 @@ proxy:
   enabled: false
   # Mode: AUTO, PLUGIN_MESSAGING, or SHARED_FOLDER
   # - AUTO: Queries the proxy via plugin messaging if players are online, with shared-folder fallback
-  # - PLUGIN_MESSAGING: Communicates directly with BMCPlayerProfiles on BungeeCord or Velocity
+  # - PLUGIN_MESSAGING: Communicates directly with BMCPlayerProfiles on Velocity
   # - SHARED_FOLDER: Reads player.dat directly from a shared/mounted proxy playerdata directory
   mode: AUTO
   # Path to the proxy player data directory (for SHARED_FOLDER or AUTO fallback)
@@ -63,6 +73,12 @@ reports:
   notifyStaffInGame: true
   # Permission required to see in-game report broadcasts
   staffPermission: "playerprofiles.staff"
+
+# Discord Webhook Files (plugins/BMCPlayerProfiles/webhooks/*.yml)
+# Define any number of webhook presets as separate .yml files inside webhooks/
+# Trigger them via [WEBHOOK] <name> in menus, or set profileLockWebhook below (e.g. "punishments").
+webhooks:
+  profileLockWebhook: ""
 
 # This feature is to auto update the placeholder on every item
 # Configuration Explanation:

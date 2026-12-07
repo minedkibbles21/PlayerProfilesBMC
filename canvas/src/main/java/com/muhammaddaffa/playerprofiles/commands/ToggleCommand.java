@@ -53,11 +53,15 @@ public class ToggleCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Utils.component(ConfigValue.UNLOCK_PROFILE_OTHERS
                         .replace("{prefix}", ConfigValue.PREFIX)
                         .replace("{player}", targetPlayer.getName())));
+                com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.dispatchLockAudit(
+                        plugin, sender.getName(), targetPlayer.getName(), false);
             } else {
                 plugin.getProfileManager().lockProfile(targetPlayer);
                 sender.sendMessage(Utils.component(ConfigValue.LOCK_PROFILE_OTHERS
                         .replace("{prefix}", ConfigValue.PREFIX)
                         .replace("{player}", targetPlayer.getName())));
+                com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.dispatchLockAudit(
+                        plugin, sender.getName(), targetPlayer.getName(), true);
             }
             return true;
         }
@@ -72,6 +76,8 @@ public class ToggleCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Utils.component(statusNotice
                     .replace("{prefix}", ConfigValue.PREFIX)
                     .replace("{player}", resolvedName)));
+            com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.dispatchLockAudit(
+                    plugin, sender.getName(), resolvedName, !wasLocked);
             return true;
         }
 

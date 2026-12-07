@@ -65,7 +65,7 @@ public class BehaviorChecks {
         assert ItemsLoader.readItems(new YamlConfiguration()).isEmpty();
         for (String resource : List.of("gui.yml", "custom-gui/punish-gui.yml")) {
             List<GUIItem> bundled = ItemsLoader.readItems(YamlConfiguration.loadConfiguration(
-                    new File("core/src/main/resources", resource)));
+                    new File("canvas/src/main/resources", resource)));
             assert !bundled.isEmpty() : resource;
             assert bundled.stream().allMatch(guiItem -> !guiItem.slots().isEmpty());
         }
@@ -262,13 +262,13 @@ public class BehaviorChecks {
         com.muhammaddaffa.playerprofiles.manager.combat.CombatManager.clear(combatUuid);
 
         // Verify bmcplayerprofile and bmcplayerprofilereload in config and plugin descriptors
-        YamlConfiguration configDesc = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/config.yml"));
+        YamlConfiguration configDesc = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/config.yml"));
         List<String> bmcAliases = configDesc.getStringList("commandAliases.bmcplayerprofile");
         assert bmcAliases.contains("bmcplayerprofiles") && bmcAliases.contains("playerprofile");
         List<String> reloadAliases = configDesc.getStringList("commandAliases.bmcplayerprofilereload");
         assert reloadAliases.contains("bmcprofilereload");
 
-        YamlConfiguration pluginDesc = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/plugin.yml"));
+        YamlConfiguration pluginDesc = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/plugin.yml"));
         assert pluginDesc.contains("commands.bmcplayerprofile");
         assert pluginDesc.contains("commands.bmcplayerprofilereload");
         assert pluginDesc.contains("commands.vprofile");
@@ -335,7 +335,7 @@ public class BehaviorChecks {
         }
 
         // Verify gui.yml console commands for zMenu with boolean argument
-        YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/gui.yml"));
+        YamlConfiguration guiConfig = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/gui.yml"));
         List<String> reportLeftCmds = guiConfig.getStringList("items.reportTarget.leftClickCommands");
         assert reportLeftCmds.contains("[CONSOLE] zmenu open report {player} false target:{target}") : "reportTarget should run [CONSOLE] zmenu open report {player} false target:{target}";
         List<String> payRightCmds = guiConfig.getStringList("items.payTarget.rightClickCommands");
@@ -415,7 +415,7 @@ public class BehaviorChecks {
         assert "NineRHC".equals(snapshotState.getCapturedPlaceholders().get("%essentials_nickname%"));
 
         // Verify playerprofiles.vp permission registration and view permission logic
-        YamlConfiguration pluginDescriptor = YamlConfiguration.loadConfiguration(new File("core/src/main/resources/plugin.yml"));
+        YamlConfiguration pluginDescriptor = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/plugin.yml"));
         assert pluginDescriptor.isConfigurationSection("permissions.playerprofiles.vp")
                 : "plugin.yml should declare playerprofiles.vp";
         org.bukkit.permissions.Permissible vpHolder = createPermissible(java.util.Set.of("playerprofiles.vp"), java.util.Set.of());
@@ -469,6 +469,9 @@ public class BehaviorChecks {
                 && openProfileSub.isPermitted(adminHolder)
                 && openGuiSub.isPermitted(adminHolder);
 
+        assert !com.muhammaddaffa.playerprofiles.manager.DependencyManager.ZMENU;
+        assert !com.muhammaddaffa.playerprofiles.manager.DependencyManager.FLOODGATE;
+
         // Verify native Canvas plugin descriptor and color/MiniMessage rendering
         YamlConfiguration canvasDescriptor = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/plugin.yml"));
         assert canvasDescriptor.getBoolean("canvas-supported") : "canvas plugin.yml must declare canvas-supported: true";
@@ -477,6 +480,60 @@ public class BehaviorChecks {
         assert canvasDescriptor.isConfigurationSection("permissions.playerprofiles.reload");
         String renderedLegacy = com.muhammaddaffa.playerprofiles.utils.Utils.color("&aHello {#55ff55}World");
         assert renderedLegacy != null && renderedLegacy.contains("Hello") && renderedLegacy.contains("World");
+
+        // Verify Part 2 zMenu soft-dependency & Java/Bedrock routing separator
+        assert configDesc.getBoolean("zmenu.fallbackOnDeny");
+        assert configDesc.getBoolean("zmenu.java.enabled");
+        assert !configDesc.getBoolean("zmenu.bedrock.enabled");
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(false, true, true, true, false, true)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.DELEGATE_JAVA;
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(true, true, true, true, false, false)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.FALLBACK_NATIVE;
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(true, true, true, true, true, true)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.DELEGATE_BEDROCK;
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(true, false, true, true, true, true)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.FALLBACK_NATIVE;
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(true, false, true, true, true, false)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.DENY;
+        assert com.muhammaddaffa.playerprofiles.inventory.InventoryManager.resolveMainMenuRoute(false, false, true, true, false, false)
+                == com.muhammaddaffa.playerprofiles.inventory.InventoryManager.ZMenuRoute.DENY;
+        assert "say hi".equals(com.muhammaddaffa.playerprofiles.utils.ClickManager.resolvePlatformCommand("[JAVA] say hi", false));
+        assert com.muhammaddaffa.playerprofiles.utils.ClickManager.resolvePlatformCommand("[JAVA] say hi", true) == null;
+        assert "say bedrock".equals(com.muhammaddaffa.playerprofiles.utils.ClickManager.resolvePlatformCommand("[BEDROCK] say bedrock", true));
+        assert com.muhammaddaffa.playerprofiles.utils.ClickManager.resolvePlatformCommand("[BEDROCK] say bedrock", false) == null;
+        assert com.muhammaddaffa.playerprofiles.utils.ClickManager.isZMenuCommand("zmenu open report Steve false");
+        assert com.muhammaddaffa.playerprofiles.utils.ClickManager.isZMenuCommand("/zm open profile Steve false");
+        assert !com.muhammaddaffa.playerprofiles.utils.ClickManager.isZMenuCommand("say hello");
+
+        // Verify Part 3 dedicated webhooks/*.yml parsing, token substitution, JSON escaping, and URL masking
+        YamlConfiguration reportsHookYaml = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/webhooks/reports.yml"));
+        YamlConfiguration punishHookYaml = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/webhooks/punishments.yml"));
+        com.muhammaddaffa.playerprofiles.webhook.WebhookConfig reportsHook =
+                com.muhammaddaffa.playerprofiles.webhook.WebhookConfig.parse("reports", reportsHookYaml);
+        com.muhammaddaffa.playerprofiles.webhook.WebhookConfig punishHook =
+                com.muhammaddaffa.playerprofiles.webhook.WebhookConfig.parse("punishments", punishHookYaml);
+        assert reportsHook.enabled() && reportsHook.embeds().size() == 1;
+        assert reportsHook.embeds().get(0).color() == 0xFF1744;
+        assert !punishHook.enabled() && punishHook.embeds().get(0).color() == 0xFF9800;
+        assert "reports".equals(com.muhammaddaffa.playerprofiles.webhook.WebhookManager.normalizeName("Reports.yml"));
+
+        String payload = com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.buildPayload(
+                reportsHook,
+                java.util.Map.of(
+                        "player", "Steve",
+                        "target", "9RHC",
+                        "category", "Claim Griefing",
+                        "reason", "Quoted \"test\"\nLine2"
+                )
+        );
+        assert payload.contains("\"color\":16717636");
+        assert payload.contains("`9RHC`") && payload.contains("`Steve`");
+        assert payload.contains("Quoted \\\"test\\\"\\nLine2");
+        assert "https://discord.com/api/webhooks/123/***".equals(
+                com.muhammaddaffa.playerprofiles.webhook.DiscordWebhookService.maskUrl("https://discord.com/api/webhooks/123/secret_token")
+        );
+        String[] webhookParts = com.muhammaddaffa.playerprofiles.utils.ClickManager.parseWebhookAction("punishments Kicked for griefing");
+        assert "punishments".equals(webhookParts[0]) && "Kicked for griefing".equals(webhookParts[1]);
 
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
     }
