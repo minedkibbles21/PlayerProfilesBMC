@@ -1,0 +1,19 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "Settled",
+  "nav": "single top workspace bar",
+  "footer": "none",
+  "imagery": "built UI",
+  "photos": [],
+  "entry": "workspace header",
+  "signature": "Java <-> Bedrock live parity matrix + slot workbench",
+  "waived": [],
+  "prompt": "BMCPlayerProfiles Studio: Java and Bedrock Menu Validator",
+  "date": "2026-12-07",
+  "mode": "build"
+ }
+]
