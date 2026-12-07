@@ -543,9 +543,9 @@ export function App() {
             </div>
           </div>
 
-          <div className="sidebar-section">
+          <div className="sidebar-section sidebar-section--mock">
             <h2 className="sidebar-heading">Live mock player</h2>
-            <div className="inspector-form">
+            <div className="inspector-form sidebar-mock-grid">
               <div>
                 <label htmlFor="mock-target" className="field-label">
                   {'{target}'}
