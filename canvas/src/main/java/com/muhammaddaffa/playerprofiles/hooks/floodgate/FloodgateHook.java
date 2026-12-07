@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 public class FloodgateHook {
 
     private static Boolean enabled = null;
+    private static Boolean formApiAvailable = null;
     private static Object floodgateApiInstance = null;
     private static Method isFloodgatePlayerMethod = null;
     private static Method isFloodgateIdMethod = null;
@@ -21,6 +22,22 @@ public class FloodgateHook {
             init();
         }
         return enabled;
+    }
+
+    public static boolean isFormApiAvailable() {
+        if (!isEnabled()) {
+            return false;
+        }
+        if (formApiAvailable == null) {
+            try {
+                Class.forName("org.geysermc.cumulus.form.Form");
+                Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+                formApiAvailable = true;
+            } catch (Throwable ignored) {
+                formApiAvailable = false;
+            }
+        }
+        return formApiAvailable;
     }
 
     private static synchronized void init() {

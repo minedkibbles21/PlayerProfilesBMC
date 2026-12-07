@@ -46,49 +46,22 @@ public record WebhookConfig(
         String content = yaml.getString("content", "");
 
         List<EmbedConfig> embedConfigs = new ArrayList<>();
-        List<Map<?, ?>> rawEmbeds = yaml.getMapList("embeds");
-        for (Map<?, ?> embedMap : rawEmbeds) {
-            String title = stringValue(embedMap.get("title"), "");
-            String description = stringValue(embedMap.get("description"), "");
-            int color = parseColor(embedMap.get("color"), 0xFF1744);
-            String thumbnailUrl = stringValue(embedMap.get("thumbnailUrl"), "");
-            String imageUrl = stringValue(embedMap.get("imageUrl"), "");
-            String footer = stringValue(embedMap.get("footer"), "");
-            boolean timestamp = boolValue(embedMap.get("timestamp"), true);
-
-            List<FieldConfig> fieldConfigs = new ArrayList<>();
-            Object rawFields = embedMap.get("fields");
-            if (rawFields instanceof List<?> fieldList) {
-                for (Object fieldEntry : fieldList) {
-                    if (fieldEntry instanceof Map<?, ?> fieldMap) {
-                        String fieldName = stringValue(fieldMap.get("name"), "");
-                        String fieldValue = stringValue(fieldMap.get("value"), "");
-                        boolean inline = boolValue(fieldMap.get("inline"), false);
-                        if (!fieldName.isEmpty() || !fieldValue.isEmpty()) {
-                            fieldConfigs.add(new FieldConfig(fieldName, fieldValue, inline));
-                        }
-                    }
-                }
-            }
+        for (Map<?, ?> embedMap : yaml.getMapList("embeds")) {
             embedConfigs.add(new EmbedConfig(
-                    title, description, color, thumbnailUrl, imageUrl, footer, timestamp,
-                    Collections.unmodifiableList(fieldConfigs)
+                    stringValue(embedMap.get("title"), ""),
+                    stringValue(embedMap.get("description"), ""),
+                    parseColor(embedMap.get("color"), 0xFF1744),
+                    stringValue(embedMap.get("thumbnailUrl"), ""),
+                    stringValue(embedMap.get("imageUrl"), ""),
+                    stringValue(embedMap.get("footer"), ""),
+                    boolValue(embedMap.get("timestamp"), true),
+                    parseFields(embedMap.get("fields"))
             ));
         }
 
-        // Also support single flat embed section if an admin writes "embed:" instead of "embeds:"
         if (embedConfigs.isEmpty() && yaml.isConfigurationSection("embed")) {
             ConfigurationSection section = yaml.getConfigurationSection("embed");
             if (section != null) {
-                List<FieldConfig> fieldConfigs = new ArrayList<>();
-                for (Map<?, ?> fieldMap : section.getMapList("fields")) {
-                    String fieldName = stringValue(fieldMap.get("name"), "");
-                    String fieldValue = stringValue(fieldMap.get("value"), "");
-                    boolean inline = boolValue(fieldMap.get("inline"), false);
-                    if (!fieldName.isEmpty() || !fieldValue.isEmpty()) {
-                        fieldConfigs.add(new FieldConfig(fieldName, fieldValue, inline));
-                    }
-                }
                 embedConfigs.add(new EmbedConfig(
                         section.getString("title", ""),
                         section.getString("description", ""),
@@ -97,12 +70,30 @@ public record WebhookConfig(
                         section.getString("imageUrl", ""),
                         section.getString("footer", ""),
                         section.getBoolean("timestamp", true),
-                        Collections.unmodifiableList(fieldConfigs)
+                        parseFields(section.getMapList("fields"))
                 ));
             }
         }
 
         return new WebhookConfig(name, enabled, url, username, avatarUrl, content, Collections.unmodifiableList(embedConfigs));
+    }
+
+    private static List<FieldConfig> parseFields(@Nullable Object rawFields) {
+        if (!(rawFields instanceof List<?> fieldList) || fieldList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<FieldConfig> fieldConfigs = new ArrayList<>();
+        for (Object fieldEntry : fieldList) {
+            if (fieldEntry instanceof Map<?, ?> fieldMap) {
+                String fieldName = stringValue(fieldMap.get("name"), "");
+                String fieldValue = stringValue(fieldMap.get("value"), "");
+                boolean inline = boolValue(fieldMap.get("inline"), false);
+                if (!fieldName.isEmpty() || !fieldValue.isEmpty()) {
+                    fieldConfigs.add(new FieldConfig(fieldName, fieldValue, inline));
+                }
+            }
+        }
+        return Collections.unmodifiableList(fieldConfigs);
     }
 
     public static int parseColor(@Nullable Object rawColor, int fallbackRgb) {

@@ -1,5 +1,6 @@
 package com.muhammaddaffa.playerprofiles;
 
+import com.muhammaddaffa.playerprofiles.bedrock.BedrockMenuManager;
 import com.muhammaddaffa.playerprofiles.commands.BMCPlayerProfileReloadCommand;
 import com.muhammaddaffa.playerprofiles.commands.LockCommand;
 import com.muhammaddaffa.playerprofiles.commands.MainCommand;
@@ -26,10 +27,11 @@ public class PlayerProfiles extends JavaPlugin {
 
     private static PlayerProfiles instance;
 
-    public static PluginConfig DATA_DEFAULT, CONFIG_DEFAULT, GUI_DEFAULT, GUI_CREATOR;
+    public static PluginConfig DATA_DEFAULT, CONFIG_DEFAULT, GUI_DEFAULT, GUI_BEDROCK, GUI_CREATOR;
 
     private final InventoryManager inventoryManager = new InventoryManager(this);
     private final CustomGUIManager customGUIManager = new CustomGUIManager(this);
+    private final BedrockMenuManager bedrockMenuManager = new BedrockMenuManager(this);
     private final ProfileManager profileManager = new ProfileManager();
     private final PlayerInteract playerInteract = new PlayerInteract(this);
     private final CustomGuiCreator customGuiCreator = new CustomGuiCreator(this);
@@ -50,6 +52,7 @@ public class PlayerProfiles extends JavaPlugin {
         ConfigValue.initialize();
         inventoryManager.initialize();
         customGUIManager.loadCustomGUI();
+        bedrockMenuManager.loadMenus();
         webhookManager.loadWebhooks();
         profileManager.loadProfileData();
         Bukkit.getPluginManager().registerEvents(new CanvasMenu.MenuListener(), this);
@@ -77,6 +80,7 @@ public class PlayerProfiles extends JavaPlugin {
         PluginConfig.clearRegistry();
         CONFIG_DEFAULT = new PluginConfig(this, "config.yml", true);
         GUI_DEFAULT = new PluginConfig(this, "gui.yml", false);
+        GUI_BEDROCK = new PluginConfig(this, "gui_bedrock.yml", false);
         DATA_DEFAULT = new PluginConfig(this, "data.yml", false);
         GUI_CREATOR = new PluginConfig(this, "gui-creator.yml", false);
     }
@@ -93,6 +97,7 @@ public class PlayerProfiles extends JavaPlugin {
         inventoryManager.reInitialize();
         customGuiCreator.createCustomGui();
         customGUIManager.reloadCustomGUI();
+        bedrockMenuManager.reloadMenus();
         webhookManager.reloadWebhooks();
     }
 
@@ -115,6 +120,10 @@ public class PlayerProfiles extends JavaPlugin {
 
     public CustomGUIManager getCustomGUIManager() {
         return customGUIManager;
+    }
+
+    public BedrockMenuManager getBedrockMenuManager() {
+        return bedrockMenuManager;
     }
 
     public ProfileManager getProfileManager() {

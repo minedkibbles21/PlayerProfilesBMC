@@ -12,7 +12,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Registry;
@@ -96,22 +95,6 @@ public class Utils {
         }
     }
 
-    public static boolean isLocationOwnedByCurrentRegion(Location targetLocation)
-    {
-        if (targetLocation == null || Bukkit.getServer() == null)
-        {
-            return true;
-        }
-        try
-        {
-            return Bukkit.isOwnedByCurrentRegion(targetLocation);
-        }
-        catch (NoSuchMethodError | UnsupportedOperationException ignored)
-        {
-            return true;
-        }
-    }
-
     public static void runOnEntityThread(Entity targetEntity, Runnable entityAction)
     {
         runOnEntityThread(targetEntity, entityAction, null);
@@ -182,25 +165,6 @@ public class Utils {
         {
             return null;
         }
-    }
-
-    public static void runOnRegionThread(Location targetLocation, Runnable regionAction)
-    {
-        if (targetLocation == null || regionAction == null)
-        {
-            return;
-        }
-        if (Bukkit.getServer() == null || isLocationOwnedByCurrentRegion(targetLocation))
-        {
-            regionAction.run();
-            return;
-        }
-        PlayerProfiles pluginInstance = PlayerProfiles.getInstance();
-        if (pluginInstance == null || !pluginInstance.isEnabled())
-        {
-            return;
-        }
-        Bukkit.getRegionScheduler().execute(pluginInstance, targetLocation, regionAction);
     }
 
     public static void runOnGlobalThread(Runnable globalAction)
@@ -443,7 +407,6 @@ public class Utils {
                 return fromRegistry;
             }
         }
-        // Also try exact namespaced form (e.g. minecraft:block_lava_pop or block.lava.pop)
         NamespacedKey rawKey = NamespacedKey.fromString(rawName.trim().toLowerCase(Locale.ROOT));
         if (rawKey != null) {
             return Registry.SOUNDS.get(rawKey);

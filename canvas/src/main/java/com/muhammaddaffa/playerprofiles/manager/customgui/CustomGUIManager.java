@@ -72,7 +72,8 @@ public class CustomGUIManager {
                 ItemsLoader.validateMenu(config);
                 List<GUIItem> items = ItemsLoader.readItems(config);
                 destinationMap.put(file.getName(), new CustomGUI(file.getName(),
-                        Utils.color(config.getString("title", "Inventory")), config.getInt("size"), config, items));
+                        Utils.color(config.getString("title", "Inventory")), config.getInt("size"),
+                        config.getString("bedrock_menu"), config, items));
             } catch (Exception ex) {
                 CanvasLogger.severe("Skipping an invalid or unreadable custom GUI (" + ex.getClass().getSimpleName() + ").");
             }

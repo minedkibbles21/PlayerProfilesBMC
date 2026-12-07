@@ -42,6 +42,19 @@ zmenu:
     profileMenu: "profile_bedrock"
     command: "zmenu open {menu} {player} false target:{target}"
 
+# Native Bedrock Edition UI (Floodgate + Cumulus Forms)
+# Used when a Bedrock player opens profiles/menus and zmenu.bedrock is disabled or unavailable.
+# equipment.mode options:
+# - HYBRID: Bedrock Form gear list + 1-tap compact visual chest preview for custom item models/textures
+# - VISUAL_CHEST: Open compact visual gear chest strip directly
+# - FORM_ONLY: Bedrock Form gear list + item details only
+bedrockForms:
+  enabled: true
+  equipment:
+    mode: "HYBRID"
+    visualPreviewTitle: "&8{target}'s Equipment"
+    includeExtraSlotItems: true
+
 # Proxy Integration (Velocity)
 # When enabled, BMCPlayerProfiles links to your Velocity proxy
 # and reads the proxy's player.dat instead of the local server's player.dat.

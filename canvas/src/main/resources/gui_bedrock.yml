@@ -1,0 +1,65 @@
+# Native Bedrock Edition Profile Menu (Floodgate SimpleForm)
+# Used when Bedrock players open /vp [player] or shift-right-click and zmenu.bedrock is disabled/unavailable.
+formType: SIMPLE
+title: "&#00E5FF&l{target}'s Profile"
+showAvatarHeader: true
+
+content:
+  - "&7Username: &f{target}"
+  - "&7Nickname: &f%essentials_nickname%"
+  - "&7Rank: %luckperms_prefix%"
+  - "&7Journey Level: &eTier %levelrewards_level%"
+  - "&7Status: {target_status} &8| &7Combat: &e{target_in_combat}"
+  - "&7Health: &c{target_health} &8| &7Level: &6{target_level} &8| &7World: &a{target_world}"
+
+buttons:
+  equipment:
+    text: "&e&lArmor & Held Items\n&7View gear details & custom textures"
+    iconType: PATH
+    icon: "textures/items/diamond_chestplate"
+    priority: 1
+    actions:
+      - "[BEDROCKFORM] equipment"
+
+  reportTarget:
+    text: "&#FF1744&lReport {target}\n&7Submit a report to staff & Discord"
+    iconType: PATH
+    icon: "textures/items/redstone_dust"
+    priority: 2
+    actions:
+      - "[BEDROCKFORM] report"
+
+  tpaTarget:
+    text: "&#88CF17&lTPA Request\n&7Send /tpa or /tpahere to {target}"
+    iconType: PATH
+    icon: "textures/items/ender_pearl"
+    onlyVisitor: true
+    priority: 3
+    actions:
+      - "[BEDROCKFORM] tpa"
+
+  payTarget:
+    text: "&#EDAE28&lPay {target}\n&7Send coins to {target}"
+    iconType: PATH
+    icon: "textures/items/gold_ingot"
+    onlyVisitor: true
+    priority: 4
+    actions:
+      - "[BEDROCKFORM] pay"
+
+  ignoreTarget:
+    text: "&#EF5350&lIgnore {target}\n&7Block chat & requests from {target}"
+    iconType: PATH
+    icon: "textures/items/dye_powder_red"
+    onlyVisitor: true
+    priority: 5
+    actions:
+      - "[BEDROCKFORM] ignore"
+
+  profileHub:
+    text: "&#00E5FF&lBendersMC Profile Hub\n&7Open main profile menu"
+    iconType: PATH
+    icon: "textures/items/nether_star"
+    priority: 6
+    actions:
+      - "[ZMENU] profile"

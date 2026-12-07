@@ -29,7 +29,6 @@ public class CanvasMenu implements InventoryHolder {
     private final Map<Integer, Consumer<InventoryClickEvent>> clickHandlers = new ConcurrentHashMap<>();
     private final List<ScheduledTask> scheduledTasks = new ArrayList<>();
     private final AtomicBoolean closed = new AtomicBoolean(false);
-    private @Nullable Runnable closeHandler;
 
     public CanvasMenu(int size, Component title) {
         this.inventory = Bukkit.createInventory(this, size, title);
@@ -78,10 +77,6 @@ public class CanvasMenu implements InventoryHolder {
         }
     }
 
-    public void setCloseHandler(@Nullable Runnable closeHandler) {
-        this.closeHandler = closeHandler;
-    }
-
     public boolean isMenuClosed() {
         return closed.get();
     }
@@ -127,9 +122,6 @@ public class CanvasMenu implements InventoryHolder {
 
     void handleClose() {
         cancelTasks();
-        if (closeHandler != null) {
-            closeHandler.run();
-        }
     }
 
     public static class MenuListener implements Listener {

@@ -2,6 +2,8 @@ package com.muhammaddaffa.playerprofiles.utils;
 
 import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
+import com.muhammaddaffa.playerprofiles.bedrock.BedrockFormRenderer;
+import com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu;
 import com.muhammaddaffa.playerprofiles.hooks.floodgate.FloodgateHook;
 import com.muhammaddaffa.playerprofiles.inventory.ProfileTarget;
 import com.muhammaddaffa.playerprofiles.inventory.items.GUIItem;
@@ -21,11 +23,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 public class ClickManager {
 
-    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[ZMENU\\] |\\[ZM\\] |\\[WEBHOOK\\] |\\[CLOSE\\])");
+    private static final Pattern TAG_SPLIT_PATTERN = Pattern.compile("(?<=\\[CONSOLE\\] |\\[PLAYER\\] |\\[SOUND\\] |\\[MESSAGE\\] |\\[MESSAGEPLAYER\\] |\\[MESSAGETARGET\\] |\\[OPENGUIMENU\\] |\\[BEDROCKMENU\\] |\\[BEDROCKFORM\\] |\\[ZMENU\\] |\\[ZM\\] |\\[WEBHOOK\\] |\\[CLOSE\\])");
     private static final Pattern COLOR_STRIP_PATTERN = Pattern.compile("(?i)&[0-9a-fk-or]|§[0-9a-fk-or]|<#[0-9a-fA-F]{6}>|\\{#[0-9a-fA-F]{6}\\}");
 
     public static void handleInventoryClick(GUIItem targetItem, Player player, ProfileTarget target, InventoryClickEvent event, boolean forced) {
@@ -45,7 +48,22 @@ public class ClickManager {
         targetItem.rightCommands().forEach(command -> handleTask(command, player, target, forced));
     }
 
+    public static void executeActions(List<String> actions, Player player, ProfileTarget target, boolean forced,
+                                      @Nullable Map<String, String> extraTokens) {
+        if (actions == null || actions.isEmpty()) {
+            return;
+        }
+        for (String command : actions) {
+            handleTask(command, player, target, forced, extraTokens);
+        }
+    }
+
     private static void handleTask(String command, Player player, ProfileTarget target, boolean forced) {
+        handleTask(command, player, target, forced, null);
+    }
+
+    private static void handleTask(String command, Player player, ProfileTarget target, boolean forced,
+                                   @Nullable Map<String, String> extraTokens) {
         if (command == null || command.isBlank()) {
             return;
         }
@@ -59,9 +77,19 @@ public class ClickManager {
         String actionTag = segments[0];
         List<String> argumentTokens = new ArrayList<>(Arrays.asList(segments).subList(1, segments.length));
         String rawTask = segments.length > 1 ? String.join(" ", argumentTokens) : "";
+        if (extraTokens != null && !extraTokens.isEmpty()) {
+            for (Map.Entry<String, String> entry : extraTokens.entrySet()) {
+                rawTask = rawTask.replace("{" + entry.getKey() + "}", entry.getValue());
+            }
+        }
         String parsedTask = Utils.tryParsePAPI(rawTask, player, target)
                 .replace("{player}", player.getName())
                 .replace("{target}", target.getName());
+        if (extraTokens != null && !extraTokens.isEmpty()) {
+            for (Map.Entry<String, String> entry : extraTokens.entrySet()) {
+                parsedTask = parsedTask.replace("{" + entry.getKey() + "}", entry.getValue());
+            }
+        }
 
         if (actionTag.equalsIgnoreCase("[CONSOLE] "))
         {
@@ -149,6 +177,32 @@ public class ClickManager {
             else
             {
                 PlayerProfiles.getInstance().getInventoryManager().openInventory(targetGui, player, target, forced);
+            }
+            return;
+        }
+
+        if (actionTag.equalsIgnoreCase("[BEDROCKMENU] "))
+        {
+            if (!FloodgateHook.isFormApiAvailable())
+            {
+                return;
+            }
+            String menuKey = stripColors(parsedTask).trim();
+            BedrockMenu menu = PlayerProfiles.getInstance().getBedrockMenuManager().getMenu(menuKey);
+            if (menu == null)
+            {
+                CanvasLogger.info("&c" + player.getName() + " attempted to open unknown Bedrock menu: " + menuKey);
+                return;
+            }
+            BedrockFormRenderer.openConfiguredForm(player, menu, target, forced, null);
+            return;
+        }
+
+        if (actionTag.equalsIgnoreCase("[BEDROCKFORM] "))
+        {
+            if (FloodgateHook.isFormApiAvailable())
+            {
+                BedrockFormRenderer.openBuiltInForm(player, stripColors(parsedTask).trim(), target, forced);
             }
             return;
         }

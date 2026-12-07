@@ -29,7 +29,7 @@ public class ConfigValue {
     public static String DISABLE_IN_COMBAT_MESSAGE;
     public static String DISABLE_IN_COMBAT_TARGET_MESSAGE;
 
-    // zMenu (Soft-dependency with Java / Bedrock separation)
+    // zMenu
     public static boolean ZMENU_ENABLED;
     public static boolean ZMENU_FALLBACK_ON_DENY;
     public static String ZMENU_DENY_MESSAGE;
@@ -39,7 +39,12 @@ public class ConfigValue {
     public static boolean ZMENU_BEDROCK_ENABLED;
     public static String ZMENU_BEDROCK_PROFILE_MENU;
     public static String ZMENU_BEDROCK_COMMAND;
-    public static String ZMENU_PROFILE_MENU;
+
+    // Bedrock Forms (Floodgate + Cumulus)
+    public static boolean BEDROCK_FORMS_ENABLED;
+    public static String BEDROCK_EQUIPMENT_MODE;
+    public static String BEDROCK_EQUIPMENT_PREVIEW_TITLE;
+    public static boolean BEDROCK_EQUIPMENT_INCLUDE_SLOTS;
 
     // Proxy (Velocity)
     public static boolean PROXY_ENABLED;
@@ -116,7 +121,11 @@ public class ConfigValue {
         ZMENU_BEDROCK_ENABLED = config.getBoolean("zmenu.bedrock.enabled", false);
         ZMENU_BEDROCK_PROFILE_MENU = config.getString("zmenu.bedrock.profileMenu", "profile_bedrock");
         ZMENU_BEDROCK_COMMAND = config.getString("zmenu.bedrock.command", "zmenu open {menu} {player} false target:{target}");
-        ZMENU_PROFILE_MENU = ZMENU_JAVA_PROFILE_MENU;
+
+        BEDROCK_FORMS_ENABLED = config.getBoolean("bedrockForms.enabled", true);
+        BEDROCK_EQUIPMENT_MODE = config.getString("bedrockForms.equipment.mode", "HYBRID");
+        BEDROCK_EQUIPMENT_PREVIEW_TITLE = config.getString("bedrockForms.equipment.visualPreviewTitle", "&8{target}'s Equipment");
+        BEDROCK_EQUIPMENT_INCLUDE_SLOTS = config.getBoolean("bedrockForms.equipment.includeExtraSlotItems", true);
 
         PROXY_ENABLED = config.getBoolean("proxy.enabled", false);
         PROXY_MODE = config.getString("proxy.mode", "AUTO");

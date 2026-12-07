@@ -2,7 +2,9 @@ package com.muhammaddaffa.playerprofiles.inventory;
 
 import com.muhammaddaffa.playerprofiles.ConfigValue;
 import com.muhammaddaffa.playerprofiles.PlayerProfiles;
+import com.muhammaddaffa.playerprofiles.bedrock.BedrockFormRenderer;
 import com.muhammaddaffa.playerprofiles.hooks.floodgate.FloodgateHook;
+import com.muhammaddaffa.playerprofiles.inventory.items.GUIItem;
 import com.muhammaddaffa.playerprofiles.inventory.items.ItemsLoader;
 import com.muhammaddaffa.playerprofiles.manager.DependencyManager;
 import com.muhammaddaffa.playerprofiles.manager.combat.CombatManager;
@@ -32,6 +34,8 @@ public class InventoryManager {
     public void initialize() { itemsLoader.loadItems(); }
 
     public void reInitialize() { itemsLoader.reloadItems(); }
+
+    public List<GUIItem> getMainMenuItems() { return itemsLoader.getMainMenuItems(); }
 
     public void closeInventories()
     {
@@ -171,6 +175,20 @@ public class InventoryManager {
                     return true;
                 }
             }
+        }
+        if (FloodgateHook.isBedrockPlayer(player.getUniqueId())
+                && ConfigValue.BEDROCK_FORMS_ENABLED
+                && FloodgateHook.isFormApiAvailable())
+        {
+            if (customGUI == null)
+            {
+                BedrockFormRenderer.openProfileForm(player, target, forced);
+            }
+            else
+            {
+                BedrockFormRenderer.openCustomBedrockForm(player, customGUI, target, forced);
+            }
+            return true;
         }
         FileConfiguration config = customGUI == null ? PlayerProfiles.GUI_DEFAULT.getConfig() : customGUI.config();
         try {

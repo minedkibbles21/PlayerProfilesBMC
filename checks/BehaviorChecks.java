@@ -535,7 +535,40 @@ public class BehaviorChecks {
         String[] webhookParts = com.muhammaddaffa.playerprofiles.utils.ClickManager.parseWebhookAction("punishments Kicked for griefing");
         assert "punishments".equals(webhookParts[0]) && "Kicked for griefing".equals(webhookParts[1]);
 
-        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, and Folia snapshot/threading helpers.");
+        // Part 4: Bedrock Cumulus forms YAML model, hex->§ palette conversion, and Hybrid config assertions
+        YamlConfiguration part4MainConfig = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/config.yml"));
+        assert part4MainConfig.getBoolean("bedrockForms.enabled");
+        assert "HYBRID".equalsIgnoreCase(part4MainConfig.getString("bedrockForms.equipment.mode"));
+
+        YamlConfiguration guiDefaults = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/gui.yml"));
+        assert "gui_bedrock.yml".equals(guiDefaults.getString("bedrock_menu"));
+        YamlConfiguration punishDefaults = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/custom-gui/punish-gui.yml"));
+        assert "punish-bedrock.yml".equals(punishDefaults.getString("bedrock_menu"));
+
+        YamlConfiguration bedrockMainCfg = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/gui_bedrock.yml"));
+        com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu bedrockMainMenu =
+                com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.parse("gui_bedrock.yml", bedrockMainCfg);
+        assert bedrockMainMenu.formType() == com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.FormType.SIMPLE;
+        assert bedrockMainMenu.buttons().size() == 6;
+        assert bedrockMainMenu.buttons().get(0).priority() == 1;
+        assert "equipment".equals(bedrockMainMenu.buttons().get(0).id());
+        assert bedrockMainMenu.buttons().get(2).onlyVisitor();
+
+        YamlConfiguration bedrockPunishCfg = YamlConfiguration.loadConfiguration(new File("canvas/src/main/resources/bedrock_menus/punish-bedrock.yml"));
+        com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu bedrockPunishMenu =
+                com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.parse("punish-bedrock", bedrockPunishCfg);
+        assert bedrockPunishMenu.formType() == com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.FormType.SIMPLE;
+        assert bedrockPunishMenu.buttons().size() >= 5;
+        assert bedrockPunishMenu.buttons().get(0).usePermission();
+        assert "playerprofiles.kick".equals(bedrockPunishMenu.buttons().get(0).permission());
+
+        String bedrockHexRed = com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.toBedrockText("&#FF1744&lReport {target}");
+        assert !bedrockHexRed.contains("&#FF1744") && bedrockHexRed.startsWith("\u00A7") && bedrockHexRed.contains("\u00A7lReport {target}");
+        String bedrockMiniText = com.muhammaddaffa.playerprofiles.bedrock.BedrockMenu.toBedrockText("<#00E5FF><bold>Profile</bold> <reset>{#FFAA00}Tag");
+        assert !bedrockMiniText.contains("<#00E5FF>") && !bedrockMiniText.contains("<bold>") && !bedrockMiniText.contains("{#FFAA00}");
+        assert bedrockMiniText.contains("\u00A7l") && bedrockMiniText.contains("\u00A7r");
+
+        System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, webhooks, Bedrock Cumulus forms, and Folia snapshot/threading helpers.");
     }
 
     private static org.bukkit.command.CommandSender createSender(java.util.Set<String> granted) {

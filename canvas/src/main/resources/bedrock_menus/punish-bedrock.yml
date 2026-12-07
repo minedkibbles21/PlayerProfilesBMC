@@ -1,0 +1,63 @@
+# Bedrock counterpart for custom-gui/punish-gui.yml (loaded from plugins/BMCPlayerProfiles/bedrock_menus/)
+formType: SIMPLE
+title: "&8Punish (&a{target}&8)"
+content:
+  - "&7Target: &f{target}"
+  - "&7Status: {target_status} &8| &7World: &e{target_world}"
+  - "&7Select a moderation action:"
+
+buttons:
+  kickPlayer:
+    text: "&6&lKick {target}\n&7Disconnect {target} from server"
+    iconType: PATH
+    icon: "textures/items/gold_boots"
+    usePermission: true
+    permission: "playerprofiles.kick"
+    priority: 1
+    actions:
+      - "[CONSOLE] kick {target}"
+      - "[MESSAGEPLAYER] &8[&6Profile&8] &aYou have kicked &e{target}"
+
+  banPlayer:
+    text: "&c&lBan {target}\n&7Ban {target} from server"
+    iconType: PATH
+    icon: "textures/items/diamond_axe"
+    usePermission: true
+    permission: "playerprofiles.ban"
+    priority: 2
+    actions:
+      - "[CONSOLE] ban {target}"
+      - "[MESSAGEPLAYER] &8[&6Profile&8] &aYou have banned &e{target}"
+
+  mutePlayer:
+    text: "&e&lMute {target} (5m)\n&7Temporarily mute {target}"
+    iconType: PATH
+    icon: "textures/items/paper"
+    usePermission: true
+    permission: "playerprofiles.mute"
+    priority: 3
+    actions:
+      - "[CONSOLE] mute {target} 5m"
+      - "[MESSAGEPLAYER] &8[&6Profile&8] &aYou have muted &e{target} &afor 5 minutes!"
+
+  killPlayer:
+    text: "&4&lKill {target}\n&7Eliminate {target}"
+    iconType: PATH
+    icon: "textures/items/netherite_sword"
+    usePermission: true
+    permission: "playerprofiles.kill"
+    priority: 4
+    actions:
+      - "[CONSOLE] kill {target}"
+      - "[MESSAGEPLAYER] &8[&6Profile&8] &aYou have killed &e{target}"
+
+  clearInventory:
+    text: "&7&lClear {target}'s Inventory\n&7Remove all items from {target}"
+    iconType: PATH
+    icon: "textures/items/chest_minecart"
+    usePermission: true
+    permission: "playerprofiles.clearinventory"
+    priority: 5
+    actions:
+      - "[CONSOLE] clear {target}"
+      - "[MESSAGEPLAYER] &8[&6Profile&8] &aCleared &e{target}&a's inventory"

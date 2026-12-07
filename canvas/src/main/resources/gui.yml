@@ -1,5 +1,6 @@
 title: "&8✦ &c&lB&b&lM&a&lC &8┃ &f&l{target}'s Profile &8✦"
 size: 54
+bedrock_menu: "gui_bedrock.yml"
 
 fillItems:
   enabled: true

@@ -1,5 +1,6 @@
 title: "&8Punish (&a{target}&8)"
 size: 27
+bedrock_menu: "punish-bedrock.yml"
 
 fillItems:
   enabled: true
