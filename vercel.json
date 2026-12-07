@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "cd studio && npm install",
+  "buildCommand": "cd studio && npm run build",
+  "outputDirectory": "studio/dist",
+  "rewrites": [
+    {
+      "source": "/((?!assets/|logo\\.png).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
