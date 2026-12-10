@@ -569,10 +569,14 @@ public class BehaviorChecks {
         assert bedrockMiniText.contains("\u00A7l") && bedrockMiniText.contains("\u00A7r");
 
         // Part 5 bridge: /vp web permission & config checks
-        assert "https://studio.example.com".equals(part4MainConfig.getString("webEditor.url"));
+        assert "https://ps.kibbles.dev/".equals(part4MainConfig.getString("webEditor.url"));
         assert com.muhammaddaffa.playerprofiles.commands.ProfileCommand.hasWebPermission(createSender(java.util.Set.of("playerprofiles.web")));
         assert com.muhammaddaffa.playerprofiles.commands.ProfileCommand.hasWebPermission(createSender(java.util.Set.of("playerprofiles.admin")));
         assert !com.muhammaddaffa.playerprofiles.commands.ProfileCommand.hasWebPermission(createSender(java.util.Set.of("playerprofiles.vp")));
+
+        assert 18 == com.muhammaddaffa.playerprofiles.bedrock.BedrockFormRenderer.computeVisualEquipmentMenuSize(6);
+        assert 18 == com.muhammaddaffa.playerprofiles.bedrock.BedrockFormRenderer.computeVisualEquipmentMenuSize(8);
+        assert 36 == com.muhammaddaffa.playerprofiles.bedrock.BedrockFormRenderer.computeVisualEquipmentMenuSize(9);
 
         System.out.println("Behavior checks passed: profile state, entry defaults/order, version boundaries, offline NBT parsing, Bedrock detection, 26.x equipment, directory paths, 30s combat timer, bmcplayerprofile commands, proxy secret linkage, operator zmenu actions, webhooks, Bedrock Cumulus forms, and Folia snapshot/threading helpers.");
     }

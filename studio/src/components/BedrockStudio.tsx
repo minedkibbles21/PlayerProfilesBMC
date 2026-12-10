@@ -380,7 +380,7 @@ export function BedrockStudio({
                         <McItemSprite material="CHEST" size={24} />
                       </span>
                       <span className="cumulus-btn__text">
-                        <span>Chest strip</span>
+                        <span>Chest 9x2</span>
                       </span>
                     </button>
                   )}
@@ -412,27 +412,49 @@ export function BedrockStudio({
                     <div className="mc-gui-head__plate">
                       <span>{context.target}'s Equipment</span>
                     </div>
-                    <span className="mc-gui-head__kind mono">9x1 Strip</span>
+                    <span className="mc-gui-head__kind mono">9x2 Strip</span>
                   </div>
                   <div className="mc-chest-grid">
-                    {Array.from({ length: 9 }, (_, i) => {
-                      const item = SAMPLE_GEAR[i];
-                      const isBack = i === 8;
+                    {Array.from({ length: 18 }, (_, i) => {
+                      const isTopRow = i < 9;
+                      const col = i % 9;
+                      const isBackCol = col === 8;
+                      const isBack = isBackCol && !isTopRow;
+                      const gearItem = !isBackCol ? SAMPLE_GEAR[col] : undefined;
+                      const label = isBackCol
+                        ? 'Back to Equipment Form'
+                        : gearItem
+                          ? `${gearItem.slot} ${isTopRow ? 'label' : 'item: ' + gearItem.label}`
+                          : `Empty slot ${i}`;
                       return (
                         <button
                           key={i}
                           type="button"
-                          className={`mc-slot ${item ? 'mc-slot--equip' : isBack ? 'mc-slot--selected' : ''}`}
-                          aria-label={isBack ? 'Back to Equipment Form' : item ? item.label : `Empty strip slot ${i}`}
+                          className={`mc-slot ${
+                            isBack
+                              ? 'mc-slot--selected'
+                              : isTopRow && (gearItem || isBackCol)
+                                ? 'mc-slot--glow'
+                                : gearItem
+                                  ? 'mc-slot--equip'
+                                  : 'mc-slot--fill'
+                          }`}
+                          aria-label={label}
+                          title={label}
                           onClick={() => {
                             if (isBack) setEquipScreen('form');
                           }}
                         >
                           <span className="mc-slot__idx mono">{i}</span>
-                          {isBack ? (
+                          {isTopRow ? (
+                            <McItemSprite
+                              material={gearItem || isBackCol ? 'RED_STAINED_GLASS_PANE' : 'BLACK_STAINED_GLASS_PANE'}
+                              size={28}
+                            />
+                          ) : isBackCol ? (
                             <McItemSprite material="ARROW" size={28} />
-                          ) : item ? (
-                            <McItemSprite material={item.type} itemType={item.type} size={28} />
+                          ) : gearItem ? (
+                            <McItemSprite material={gearItem.type} itemType={gearItem.type} size={28} />
                           ) : null}
                         </button>
                       );

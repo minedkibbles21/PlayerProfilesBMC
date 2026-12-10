@@ -555,6 +555,10 @@ reports:
 
 webhooks:
   profileLockWebhook: ""
+
+webEditor:
+  url: "https://ps.kibbles.dev/"
+  message: "{prefix} &7Open Menu Studio & Validator: &b&n{url}"
 `
   }
 ];

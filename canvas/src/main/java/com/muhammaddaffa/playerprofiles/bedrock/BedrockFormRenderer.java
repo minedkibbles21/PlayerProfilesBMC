@@ -531,36 +531,83 @@ public final class BedrockFormRenderer {
         sendForm(viewer, form);
     }
 
+    /** Returns inventory size (>= 18, 9x2 pairs of label row + item row) for visual equipment strip. */
+    public static int computeVisualEquipmentMenuSize(int gearCount)
+    {
+        int columnPairs = Math.max(1, (Math.max(1, gearCount) + 7) / 8);
+        return Math.min(54, Math.max(18, columnPairs * 18));
+    }
+
+    private static ItemStack createStripLabelPane(Material paneMaterial, String displayName, @Nullable String loreLine)
+    {
+        ItemStack pane = new ItemStack(paneMaterial);
+        ItemMeta meta = pane.getItemMeta();
+        if (meta != null)
+        {
+            meta.displayName(Utils.guiComponent(displayName));
+            if (loreLine != null && !loreLine.isEmpty())
+            {
+                meta.lore(List.of(Utils.guiComponent(loreLine)));
+            }
+            pane.setItemMeta(meta);
+        }
+        return pane;
+    }
+
     private static void openVisualEquipmentStrip(Player viewer, ProfileTarget target, boolean forced)
     {
         List<GearSlot> gear = collectGearSlots(target);
-        int needed = Math.max(9, ((gear.size() + 1 + 8) / 9) * 9);
-        int size = Math.min(54, needed);
+        int size = computeVisualEquipmentMenuSize(gear.size());
         String rawTitle = ConfigValue.BEDROCK_EQUIPMENT_PREVIEW_TITLE != null
                 ? ConfigValue.BEDROCK_EQUIPMENT_PREVIEW_TITLE
                 : "&8{target}'s Equipment";
         Component title = Utils.component(Utils.tryParsePAPI(rawTitle, viewer, target));
 
         CanvasMenu strip = new CanvasMenu(size, title);
-        int slotIdx = 0;
-        for (GearSlot entry : gear)
+
+        int maxGearPerBand = 8;
+        int gearIndex = 0;
+        for (int bandStart = 0; bandStart + 17 < size && gearIndex < gear.size(); bandStart += 18)
         {
-            if (slotIdx >= size - 1) break;
-            if (entry.stack() != null && entry.stack().getType() != Material.AIR)
+            int itemRowStart = bandStart + 9;
+            for (int col = 0; col < maxGearPerBand && gearIndex < gear.size(); col++)
             {
-                strip.setItem(slotIdx, entry.stack().clone());
+                GearSlot entry = gear.get(gearIndex++);
+                boolean empty = entry.stack() == null || entry.stack().getType() == Material.AIR;
+                String belowNote = empty
+                        ? "&7Item below: &cEmpty"
+                        : "&7Item below: " + describeItemName(entry.stack());
+                strip.setItem(bandStart + col, createStripLabelPane(
+                        Material.RED_STAINED_GLASS_PANE,
+                        "&e&l" + entry.label(),
+                        belowNote
+                ));
+                if (!empty)
+                {
+                    strip.setItem(itemRowStart + col, entry.stack().clone());
+                }
             }
-            slotIdx++;
+            for (int col = 0; col < maxGearPerBand; col++)
+            {
+                if (strip.getInventory().getItem(bandStart + col) == null)
+                {
+                    strip.setItem(bandStart + col, createStripLabelPane(Material.BLACK_STAINED_GLASS_PANE, "&f", null));
+                }
+            }
         }
 
-        ItemStack backButton = new ItemStack(Material.BARRIER);
-        ItemMeta backMeta = backButton.getItemMeta();
-        if (backMeta != null)
-        {
-            backMeta.displayName(Utils.guiComponent("&c&lBack to Bedrock Form"));
-            backMeta.lore(List.of(Utils.guiComponent("&7Click to return to your profile menu")));
-            backButton.setItemMeta(backMeta);
-        }
+        int backLabelSlot = size - 10;
+        strip.setItem(backLabelSlot, createStripLabelPane(
+                Material.RED_STAINED_GLASS_PANE,
+                "&c&lBack",
+                "&7Click below to return to Bedrock Form"
+        ));
+
+        ItemStack backButton = createStripLabelPane(
+                Material.BARRIER,
+                "&c&lBack to Bedrock Form",
+                "&7Click to return to your profile menu"
+        );
         strip.setItem(size - 1, backButton, event ->
         {
             viewer.closeInventory();
